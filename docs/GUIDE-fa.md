@@ -10,7 +10,7 @@
 
 ## شروع
 
-1. روی ویندوز ۶۴بیتی، VLC 3 نسخهٔ ۶۴بیتی نصب باشد. برنامه از موتور VLC داخل پنجرهٔ خودش استفاده می‌کند. باز کردن VLC جداگانه لازم نیست. نسخهٔ اجرایی همراه با ‎.NET‎ بسته‌بندی شده است.
+1. روی ویندوز ۶۴بیتی، VLC 3 نسخهٔ ۶۴بیتی نصب باشد. برنامه از موتور VLC داخل پنجرهٔ خودش استفاده می‌کند. باز کردن VLC جداگانه لازم نیست. نسخهٔ کم‌حجم منتشرشده در GitHub به .NET Desktop Runtime 8 و ASP.NET Core Runtime 8 نسخهٔ x64 نیاز دارد. هر دو را از [صفحهٔ دانلود .NET 8](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) نصب کنید.
 2. همهٔ دستگاه‌ها را به یک وای‌فای یا هات‌اسپات خصوصی وصل کنید. اینترنت لازم نیست. اگر هات‌اسپات را از گوشی ساخته‌اید، ویندوز هم باید به آن وصل شود.
 3. برنامهٔ SyncPlay.exe را باز کنید. در فهرست شبکه، نشانی کارت وای‌فای یا آداپتور هات‌اسپات ویندوز را انتخاب کنید. اگر چند نشانی می‌بینید، نشانی مربوط به همان شبکهٔ گوشی را برگزینید. دکمهٔ کنار فهرست، شبکه‌ها را تازه می‌کند.
 4. روی «انتخاب فیلم» بزنید یا فایل MP4، MKV یا MOV را داخل پنجره بیندازید. اگر ویندوز برای دسترسی شبکه سؤال کرد، فقط برای شبکهٔ خصوصی مورد اعتماد خودتان اجازه بدهید.
@@ -50,12 +50,13 @@
 
 ## ساخت از کد منبع
 
-روی Windows x64 با SDK نسخهٔ ۱۰ دات‌نت، در پوشهٔ پروژه دستور زیر را اجرا کنید. دریافت بسته‌های ساخت در بار اول به دسترسی NuGet نیاز دارد.
+روی Windows x64 با SDK نسخهٔ ۸ دات‌نت (یا SDK نسخهٔ ۱۰)، در پوشهٔ پروژه دستور زیر را اجرا کنید. دریافت بسته‌های ساخت در بار اول به دسترسی NuGet نیاز دارد.
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o out
+dotnet publish -c Release -r win-x64 -p:SyncPlayTargetFramework=net8.0-windows --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o out
 ```
 
 کد رابط موبایل در پوشهٔ mobile به‌صورت منبع داخلی در برنامه قرار می‌گیرد. بعد از ویرایش آن دوباره خروجی بگیرید. در پیکربندی Debug، آزمون‌های زمان‌بندی و میزبان آزمایشی فقط روی loopback در Verification.cs قرار دارند.
 
 برای ساخت APK روی ویندوز به JDK 17، Android SDK Platform 35 و Build Tools 35.0.0 نیاز دارید. گذرواژهٔ keystore را با متغیر محیطی `SYNCPLAY_KEYSTORE_PASSWORD` بدهید و `android/build.ps1` را با مسیرهای `Sdk`، `Jdk`، `Output`، `Keystore` و نام `KeyAlias` اجرا کنید. فایل نهایی `SyncPlay-Android.apk` است. برای نصب نسخه‌های بعدی روی همان برنامه از همان کلید امضا استفاده کنید.
+

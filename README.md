@@ -18,7 +18,7 @@ SyncPlay برنامه‌ای رایگان برای تماشای هماهنگ ف�
 
 | Platform | Download | Requirements |
 |---|---|---|
-| Windows | [SyncPlay 1.3.0 x64](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SyncPlay-Windows-1.3.0-x64.exe) | Windows x64, VLC 3 x64 |
+| Windows | [SyncPlay 1.3.0 x64 (compact)](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SyncPlay-Windows-1.3.0-x64-Runtime.exe) | Windows x64, VLC 3 x64, .NET 8 runtimes |
 | Android | [SyncPlay 1.2.0 Preview](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SyncPlay-Android-1.2.0-Preview.apk) | Android 8.0+ |
 | iPhone, iPad and other devices | Scan the host's session QR in your browser | Shared local network |
 
@@ -37,7 +37,7 @@ SyncPlay برنامه‌ای رایگان برای تماشای هماهنگ ف�
 
 ## Quick start
 
-1. Install VLC 3 x64 on your Windows computer and open SyncPlay.
+1. Install VLC 3 x64 and both the .NET Desktop Runtime 8 and ASP.NET Core Runtime 8 (x64) from the [.NET 8 download page](https://dotnet.microsoft.com/en-us/download/dotnet/8.0), then open the compact SyncPlay executable.
 2. Connect all devices to one trusted Wi-Fi network or hotspot.
 3. Select a video and choose the matching local network interface.
 4. Scan the session QR from another device or enter the session link in Android Preview.
