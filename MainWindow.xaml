@@ -1,0 +1,88 @@
+<Window x:Class="SyncPlay.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="SyncPlay  •  VLC" Width="1150" Height="750" MinWidth="940" MinHeight="650"
+ WindowStartupLocation="CenterScreen" Background="#0E1014" Foreground="#F6F7F9"
+ FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" AllowDrop="True">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Mint" Color="#40F5BF"/>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#242831"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="13,9"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border CornerRadius="8" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+      <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".83"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".6"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".4"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="Slider"><Setter Property="Focusable" Value="False"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style TargetType="TextBlock" x:Key="Label"><Setter Property="Foreground" Value="#AEB5C2"/><Setter Property="TextAlignment" Value="Right"/><Setter Property="FlowDirection" Value="RightToLeft"/></Style>
+ </Window.Resources>
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel x:Name="Header" Margin="22,16">
+   <TextBlock FontWeight="Bold" FontSize="26" VerticalAlignment="Center">Sync<Run Foreground="{StaticResource Mint}">Play</Run></TextBlock>
+   <Button x:Name="Choose" DockPanel.Dock="Right" Content="انتخاب فیلم" Background="{StaticResource Mint}" Foreground="#111419" Padding="22,10" Click="SelectFile"/>
+   <TextBlock x:Name="Filename" TextTrimming="CharacterEllipsis" Margin="20,0" VerticalAlignment="Center" Foreground="#BCC2CC"/>
+  </DockPanel>
+  <Grid Grid.Row="1" Background="Black">
+   <WindowsFormsHost x:Name="VideoHost" Visibility="Hidden"/>
+   <StackPanel x:Name="Welcome" VerticalAlignment="Center" HorizontalAlignment="Center">
+    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="46" Foreground="{StaticResource Mint}" Text="&#xE768;" HorizontalAlignment="Center"/>
+    <TextBlock x:Name="Hint" Margin="0,20,0,6" FontWeight="SemiBold" FontSize="20" FlowDirection="RightToLeft" Text="فایل ویدیو را اینجا رها کنید"/>
+    <TextBlock Text="یا از «انتخاب فیلم» استفاده کنید" Style="{StaticResource Label}" HorizontalAlignment="Center"/>
+   </StackPanel>
+  </Grid>
+  <StackPanel x:Name="Transport" Grid.Row="2" Margin="20,10,20,18" IsEnabled="False">
+   <DockPanel Margin="0,0,0,10">
+    <TextBlock x:Name="Elapsed" Text="00:00" Width="68" VerticalAlignment="Center"/>
+    <TextBlock x:Name="Duration" Text="00:00" DockPanel.Dock="Right" Width="68" TextAlignment="Right" VerticalAlignment="Center"/>
+    <Slider x:Name="Progress" IsMoveToPointEnabled="True" Minimum="0" Maximum="1" Height="24"/>
+   </DockPanel>
+   <DockPanel>
+    <Button x:Name="Speaker" FontFamily="Segoe MDL2 Assets" Content="&#xE767;" FontSize="17" Click="Mute" ToolTip="صدای همین کامپیوتر"/>
+    <Slider x:Name="Volume" Width="86" Margin="9,0,4,0" Minimum="0" Maximum="100" Value="75" IsMoveToPointEnabled="True"/>
+    <Button DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Content="&#xE740;" Click="Full" ToolTip="تمام‌صفحه (F)"/>
+    <Button DockPanel.Dock="Right" x:Name="Speed" MinWidth="68" Margin="0,0,9,0" Click="Rates" Content="1×" ToolTip="سرعت پخش"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+     <Button Content="−10 s" Click="Back"/>
+     <Button x:Name="Play" Margin="12,0" Width="60" FontSize="18" FontFamily="Segoe MDL2 Assets" Content="&#xE768;" Background="{StaticResource Mint}" Foreground="#101214" Click="Toggle"/>
+     <Button Content="+10 s" Click="Forward"/>
+    </StackPanel>
+   </DockPanel>
+  </StackPanel>
+  <Border x:Name="Sidebar" Grid.Column="1" Grid.RowSpan="3" Background="#171A20" Width="312" Padding="18,16">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+     <TextBlock Text="اتصال به جلسه" FontSize="19" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,0,11"/>
+     <DockPanel>
+      <Button DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Content="&#xE72C;" Click="Refresh" Margin="6,0,0,0" ToolTip="به‌روزرسانی فهرست شبکه‌ها"/>
+      <ComboBox x:Name="Networks" VerticalContentAlignment="Center" FontSize="13" ToolTip="نشانی وای‌فای یا هات‌اسپات"/>
+     </DockPanel>
+     <TextBlock x:Name="JoinHint" Style="{StaticResource Label}" Margin="0,11,0,8" TextWrapping="Wrap" Text="بعد از انتخاب فیلم، کد را با دوربین گوشی اسکن کنید. هر دو دستگاه باید به یک شبکه وصل باشند."/>
+     <Image x:Name="Qr" Height="166" Width="166" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor" Visibility="Collapsed"/>
+     <Button x:Name="CopyLink" Content="کپی لینک جلسه" Click="Copy" Margin="0,9,0,10" IsEnabled="False"/>
+     <CheckBox x:Name="Shared" FlowDirection="RightToLeft" Foreground="White" IsChecked="True" Content="اجازهٔ کنترل پخش از گوشی‌ها" VerticalContentAlignment="Center" Margin="0,1,1,10"/>
+     <Separator Background="#323741"/>
+     <TextBlock x:Name="Count" FontWeight="SemiBold" Foreground="{StaticResource Mint}" FlowDirection="RightToLeft" Margin="0,7" Text="دستگاه‌ها"/>
+    </StackPanel>
+    <Button DockPanel.Dock="Bottom" Margin="0,9,0,0" Content="ذخیرهٔ گزارش همگام‌سازی" Click="SaveLog"/>
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="2*"/><RowDefinition Height="Auto"/><RowDefinition Height="3*"/></Grid.RowDefinitions>
+     <TextBox x:Name="Devices" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="#E1E5EB" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+     <TextBlock Grid.Row="1" Text="رویدادها" Style="{StaticResource Label}" Margin="0,6"/>
+     <TextBox Grid.Row="2" x:Name="Logs" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="#AEB5C2" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+    </Grid>
+   </DockPanel>
+  </Border>
+ </Grid>
+</Window>

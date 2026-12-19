@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0f13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SyncPlay</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header><strong>Sync<span>Play</span></strong><div id="status" role="status">اتصال…</div></header>
+  <section id="player" aria-label="پخش فیلم">
+    <div class="screen" id="screen">
+      <video id="film" playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video>
+      <button id="activate" hidden>فعال کردن پخش روی این دستگاه</button>
+      <div id="message" dir="rtl" hidden></div>
+      <a id="homeScan" dir="rtl" href="/action/scan" hidden>اسکن QR جلسه</a>
+    </div>
+    <div class="deck">
+      <div class="title">
+        <h1 id="fileName" dir="auto">SyncPlay</h1>
+        <button id="expand" aria-label="تمام‌صفحه" aria-pressed="false">
+         <svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg>
+        </button>
+      </div>
+      <input type="range" min="0" max="1" value="0" step="1" id="position" aria-label="زمان پخش" disabled>
+      <div class="times"><span id="elapsed">00:00</span><span id="duration">00:00</span></div>
+      <div class="transport">
+        <button id="back" aria-label="ده ثانیه عقب" disabled>
+          <svg viewBox="0 0 36 38"><path d="M8 7a15 15 0 1 1-5 12M12 2 7 7l6 4"/><text x="18" y="25">10</text></svg>
+        </button>
+        <button id="toggle" aria-label="پخش" disabled>
+          <svg viewBox="0 0 28 28" class="play"><path d="M7 4Q7 2 9 3L25 13Q26 14 25 15L9 25Q7 26 7 24Z"/></svg>
+          <svg viewBox="0 0 28 28" class="pause"><rect x="4" y="2" width="7" height="24" rx="1.8"/><rect x="17" y="2" width="7" height="24" rx="1.8"/></svg>
+        </button>
+        <button id="ahead" aria-label="ده ثانیه جلو" disabled>
+          <svg viewBox="0 0 36 38"><path transform="translate(36 0) scale(-1 1)" d="M8 7a15 15 0 1 1-5 12M12 2 7 7l6 4"/><text x="18" y="25">10</text></svg>
+        </button>
+      </div>
+      <div class="utilities">
+        <button id="sound" aria-label="قطع یا وصل صدای این دستگاه" aria-pressed="false">
+          <svg viewBox="0 0 28 24"><path d="M1 9h5l6-6v18l-6-6H1z"/><path class="waves" d="M16 9q2 3 0 6m4-9q5 6 0 12m4-15q7 9 0 18"/><path class="cross" d="m18 8 8 8m-8 0 8-8"/></svg>
+        </button>
+        <label id="speed"><span id="rateLabel">1×</span>
+         <select id="rates" aria-label="سرعت پخش" disabled>
+          <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+         </select>
+        </label>
+        <button id="cc" aria-label="انتخاب یا خاموش کردن زیرنویس" aria-pressed="false">
+          <svg viewBox="0 0 28 22"><rect x="1" y="2" width="26" height="18" rx="2.5"/><text x="14" y="15">CC</text></svg>
+        </button>
+        <button id="align" aria-label="همگام‌سازی دوباره">
+          <svg viewBox="0 0 26 26"><path d="M3 10a10.5 10.5 0 0 1 19.8 0m-5.3-1.6L23 10l1-5.5M23 16a10.5 10.5 0 0 1-19.8 0m5.3 1.6L3 16l-1 5.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+  <div id="notice" role="status" dir="rtl" hidden></div>
+  <section class="health" dir="rtl">
+    <h2><svg viewBox="0 0 24 24"><path d="M1 13h6l4-10 5 18 2-8h5"/></svg> وضعیت همگام‌سازی</h2>
+    <dl>
+      <div><dt>دستگاه‌ها</dt><dd id="devices">—</dd></div>
+      <div><dt>پینگ</dt><dd id="ping">—</dd></div>
+      <div><dt>اختلاف</dt><dd id="drift">—</dd></div>
+    </dl>
+  </section>
+  <footer dir="rtl">
+    <span id="source"></span>
+    <button id="local">انتخاب فایل از روی دستگاه</button>
+    <button id="lan" hidden>پخش از ویندوز</button>
+    <button id="invite" type="button" aria-haspopup="dialog" disabled>QR جلسه</button>
+    <nav id="homeActions" aria-label="اتصال به جلسه" hidden>
+      <a href="/action/host">ساخت جلسه روی این گوشی</a>
+      <a href="/action/join">وارد کردن لینک</a>
+      <p id="homeMessage" role="status"></p>
+    </nav>
+  </footer>
+  <dialog id="inviteDialog" dir="rtl" aria-labelledby="inviteTitle">
+    <h2 id="inviteTitle">QR همین جلسه</h2>
+    <p>با دوربین دستگاه دیگر اسکن کنید. دستگاه‌ها باید روی همان شبکه باشند.</p>
+    <img id="inviteImage" alt="QR اتصال به جلسهٔ SyncPlay" hidden>
+    <p id="inviteError" role="status" hidden>QR بارگیری نشد. اتصال به میزبان را بررسی کنید.</p>
+    <form method="dialog"><button>بستن</button></form>
+  </dialog>
+  <input id="localFile" type="file" accept=".mp4,.mov,video/mp4,video/quicktime" hidden>
+  <input id="subFile" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden>
+</main>
+</body>
+</html>
