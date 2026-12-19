@@ -4,7 +4,7 @@
 
 **Watch the same video together over your local network.**
 
-[**⬇️ Download**](https://github.com/Sadra662/SyncPlay/releases/tag/android-v1.2.1) · [راهنمای فارسی](docs/GUIDE-fa.md) · [Report a bug](https://github.com/Sadra662/SyncPlay/issues)
+[**⬇️ Download**](https://github.com/Sadra662/SyncPlay/releases/tag/v1.3.0) · [راهنمای فارسی](docs/GUIDE-fa.md) · [Report a bug](https://github.com/Sadra662/SyncPlay/issues)
 
 </div>
 
@@ -18,12 +18,12 @@ SyncPlay برنامه‌ای رایگان برای تماشای هماهنگ ف�
 
 | Platform | Download | Requirements |
 |---|---|---|
-| Windows | [SyncPlay 1.3.0 x64 (full)](https://github.com/Sadra662/SyncPlay/releases/download/android-v1.2.1/SyncPlay-Windows-1.3.0-x64.exe) | Windows x64, VLC 3 x64 |
-| Windows | [SyncPlay 1.3.0 x64 (compact)](https://github.com/Sadra662/SyncPlay/releases/download/android-v1.2.1/SyncPlay-Windows-1.3.0-x64-Runtime.exe) | Windows x64, VLC 3 x64, .NET 8 runtimes |
-| Android | [SyncPlay 1.2.1 Preview](https://github.com/Sadra662/SyncPlay/releases/download/android-v1.2.1/SyncPlay-Android-1.2.1-Preview.apk) | Android 8.0+ |
+| Windows | [SyncPlay 1.3.0 x64 (full)](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SyncPlay-Windows-1.3.0-x64.exe) | Windows x64, VLC 3 x64 |
+| Windows | [SyncPlay 1.3.0 x64 (compact)](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SyncPlay-Windows-1.3.0-x64-Runtime.exe) | Windows x64, VLC 3 x64, .NET 8 runtimes |
+| Android | [SyncPlay 1.2.1 Preview](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SyncPlay-Android-1.2.1-Preview.apk) | Android 8.0+ |
 | iPhone, iPad and other devices | Scan the host's session QR in your browser | Shared local network |
 
-[SHA-256 checksums](https://github.com/Sadra662/SyncPlay/releases/download/android-v1.2.1/SHA256SUMS.txt)
+[SHA-256 checksums for current downloads](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SHA256SUMS-1.2.1.txt) · [Current source](https://github.com/Sadra662/SyncPlay/tree/main)
 
 ## Features
 
