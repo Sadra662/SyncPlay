@@ -23,7 +23,7 @@ SyncPlay برنامه‌ای رایگان برای تماشای هماهنگ ف�
 | Android | [SyncPlay 1.2.1 Preview](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SyncPlay-Android-1.2.1-Preview.apk) | Android 8.0+ |
 | iPhone, iPad and other devices | Scan the host's session QR in your browser | Shared local network |
 
-[SHA-256 checksums for current downloads](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SHA256SUMS-1.2.1.txt) · [Current source](https://github.com/Sadra662/SyncPlay/tree/main)
+[SHA-256 checksums](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SHA256SUMS-1.2.1.txt) · [Full Windows SHA-256](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SHA256SUMS-Windows-1.3.0.txt) · [Current source ZIP](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.0/SyncPlay-source-Android-1.2.1.zip)
 
 ## Features
 
