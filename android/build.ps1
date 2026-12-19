@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory)] [string] $Output,
     [Parameter(Mandatory)] [string] $Keystore,
     [Parameter(Mandatory)] [string] $KeyAlias,
-    [switch] $Preview
+    [Alias('Preview')][switch] $Update121
 )
 $ErrorActionPreference = 'Stop'
 if (!$env:SYNCPLAY_KEYSTORE_PASSWORD) { throw 'Set SYNCPLAY_KEYSTORE_PASSWORD before signing.' }
@@ -19,10 +19,10 @@ if ($work.FullName -match '[^\u0020-\u007E]') { throw 'On Windows, use an ASCII-
 $stage = New-Item -ItemType Directory -Force -Path (Join-Path $work.FullName 'source')
 # AAPT2 for Windows cannot reliably open input paths containing non-ASCII characters.
 Copy-Item -LiteralPath "$PSScriptRoot\res","$PSScriptRoot\src","$PSScriptRoot\AndroidManifest.xml" -Destination $stage.FullName -Recurse -Force
-if ($Preview) {
+if ($Update121) {
     $manifestPath = Join-Path $stage.FullName 'AndroidManifest.xml'
     $manifest = Get-Content -Raw -LiteralPath $manifestPath
-    $manifest.Replace('package="app.syncplay.lan"', 'package="app.syncplay.lan.preview"').Replace('android:label="SyncPlay"', 'android:label="SyncPlay Preview"') |
+    $manifest.Replace('package="app.syncplay.lan"', 'package="app.syncplay.lan.preview"') |
         Set-Content -LiteralPath $manifestPath -Encoding utf8
 }
 $assets = New-Item -ItemType Directory -Force -Path (Join-Path $stage.FullName 'assets')

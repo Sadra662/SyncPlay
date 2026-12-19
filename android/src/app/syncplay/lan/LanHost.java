@@ -200,9 +200,13 @@ final class LanHost extends NanoWSD {
         return new Client(session);
     }
 
-    private void publish() {
-        String state = room.snapshot(clients.size(), true);
+    private synchronized void publish() {
+        String state = room.snapshot(clients.size(), true, inviteUrl());
         for (Client client : clients) client.enqueue(state);
+    }
+
+    private synchronized void refresh(Client client) {
+        client.enqueue(room.snapshot(clients.size(), true, inviteUrl()));
     }
 
     @Override public void stop() {
@@ -255,7 +259,7 @@ final class LanHost extends NanoWSD {
                 JSONObject input = new JSONObject(frame.getTextPayload());
                 switch (input.optString("type")) {
                     case "hello":
-                        enqueue(room.snapshot(clients.size(), true));
+                        refresh(this);
                         break;
                     case "ping":
                         double t = input.optDouble("t", Double.NaN);

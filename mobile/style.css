@@ -65,7 +65,8 @@ footer{padding-top:6px;gap:6px;flex-wrap:wrap}
 #inviteDialog h2{font-size:18px}
 #inviteDialog p{color:var(--muted);font-size:14px}
 #inviteDialog img{display:block;width:min(100%,240px);height:auto;margin:14px auto;image-rendering:pixelated}
-#inviteDialog form{text-align:left}
+#inviteLink{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#17191d;color:inherit;font:14px monospace;user-select:text}
+#inviteDialog form{float:left}
 #inviteDialog button{color:var(--mint);padding-inline:12px}
 #notice{color:#ffd698;text-align:center;font-size:14px;padding:8px}
 #player.full{position:fixed;inset:0;z-index:3;background:black;display:flex;align-items:center;justify-content:center}

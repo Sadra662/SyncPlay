@@ -9,6 +9,7 @@ let deadline, lastSeek = -Infinity, seekId = -1, lastRate = 1, captions, noticeT
 let rateAdjusted = -Infinity, lastPosition = -1, moving = false, seekCost = 0;
 let correctedPause = -1;
 let largeLocalDriftSince = null;
+let awaitingState = true, resuming = false;
 let showInvitation = new URLSearchParams(location.search).get("invite") === "1";
 const time = ms => {
   const secs = Math.floor(ms / 1000), h = Math.floor(secs / 3600);
@@ -43,14 +44,14 @@ function progress(pos) {
   $("elapsed").textContent = time(pos);
 }
 function controls() {
-  const allow = state?.shared && state.media && armed && !failure && session?.connected;
+  const allow = !awaitingState && state?.shared && state.media && armed && !failure && session?.connected;
   for (const id of ["toggle","back","ahead","position","rates"]) $(id).disabled = !allow;
   const desired = state?.next ?? state?.current;
   $("toggle").classList.toggle("playing", !!desired?.playing);
   $("toggle").setAttribute("aria-label", desired?.playing ? "مکث" : "پخش");
   $("rateLabel").textContent = (desired?.rate ?? 1) + "×";
   $("rates").value = desired?.rate ?? 1;
-  $("devices").textContent = state?.devices ?? "—";
+  $("devices").textContent = awaitingState ? "—" : state?.devices ?? "—";
   $("local").disabled = !state?.media;
   $("cc").disabled = !state?.media;
   $("expand").disabled = $("sound").disabled = !state?.media;
@@ -112,11 +113,13 @@ const session = home ? null : new Session({
     if (!changed && state.media) data.media ??= state.media;
     if (data.id && !data.media) { session.send({type:"hello"}); return; }
     state = data;
+    awaitingState = false;
     if (changed) {
       clearCaptions();
       // Start Matroska rooms without a media request. Safari can join with a
       // matching local edit while VLC plays the original.
       resetSource(null, !!data.media && !/\.mkv$/i.test(data.media.name));
+      resuming = false;
     }
     status(data.shared ? "متصل" : "فقط تماشا", true);
     overlay(sourceMessage());
@@ -133,6 +136,12 @@ const session = home ? null : new Session({
   },
   offline() {
     clearTimeout(deadline);
+    awaitingState = true;
+    resuming = armed;
+    moving = false;
+    lastPosition = -1;
+    correctedPause = -1;
+    seekCost = 0;
     largeLocalDriftSince = null;
     status("اتصال دوباره…", false);
     overlay("ارتباط با میزبان قطع شد. در حال تلاش دوباره…");
@@ -150,7 +159,7 @@ const session = home ? null : new Session({
 });
 function schedule() {
   clearTimeout(deadline);
-  if (!state?.media || session.offset === null) return;
+  if (awaitingState || !state?.media || session.offset === null) return;
   const wait = state.next?.at - session.now;
   if (wait > 0) deadline = setTimeout(schedule, Math.ceil(wait));
   follow();
@@ -189,7 +198,7 @@ function activate() {
   follow();
 }
 function follow() {
-  if (!state?.media || !session.connected || session.offset === null) return;
+  if (awaitingState || !state?.media || !session.connected || session.offset === null) return;
   const a = target(state, session.now);
   if (!dragging) progress(a.pos);
   if (!armed || failure || !video.readyState) {
@@ -211,7 +220,10 @@ function follow() {
     moving = false;
     if (!video.paused) video.pause();
   }
-  const jumped = a.seek !== seekId;
+  // The host may have kept playing while this device was disconnected,
+  // without incrementing the shared seek counter. Catch up once on rejoin.
+  const jumped = a.seek !== seekId || (resuming && distance > 100);
+  resuming = false;
   const settled = moving && elapsed > 1400 && !video.seeking && video.readyState >= 3;
   // A local decoder may need to rebuild its buffer after every seek. Let
   // moderate drift settle by adjusting speed, and require sustained evidence
@@ -248,7 +260,7 @@ function follow() {
     else if (Math.abs(error) < 190) tweak = -Math.sign(error) * .06;
   }
   const rate = a.rate + tweak;
-  if (lastRate !== a.rate || (Math.abs(video.playbackRate - rate) > .005 &&
+  if (jumped || lastRate !== a.rate || (Math.abs(video.playbackRate - rate) > .005 &&
       (!a.playing || (settled && now - rateAdjusted > 950)))) {
     if (lastRate !== a.rate) video.defaultPlaybackRate = a.rate;
     video.playbackRate = rate;
@@ -317,12 +329,29 @@ $("local").onclick = () => $("localFile").click();
 $("lan").onclick = () => resetSource(null, true);
 $("invite").onclick = () => {
   const image = $("inviteImage");
+  const link = $("inviteLink");
+  $("copyInvite").textContent = "کپی لینک";
+  link.value = state.inviteUrl || new URL(".", location.href).href;
   $("inviteError").hidden = true;
   image.onerror = () => { image.hidden = true; $("inviteError").hidden = false; };
   image.onload = () => { image.hidden = false; };
   if (image.complete && !image.naturalWidth) image.removeAttribute("src");
   if (!image.hasAttribute("src")) image.src = "invite.png";
   $("inviteDialog").showModal();
+};
+$("copyInvite").onclick = async () => {
+  const link = $("inviteLink");
+  link.focus();
+  link.select();
+  link.setSelectionRange(0, link.value.length);
+  try {
+    // LAN HTTP pages normally have no asynchronous Clipboard API.
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(link.value);
+    else if (!document.execCommand("copy")) throw Error();
+    $("copyInvite").textContent = "کپی شد";
+  } catch {
+    $("copyInvite").textContent = "لینک را نگه دارید و کپی کنید";
+  }
 };
 $("localFile").onchange = async e => {
   const file = e.target.files[0], media = state?.media, revision = ++sourceRevision;

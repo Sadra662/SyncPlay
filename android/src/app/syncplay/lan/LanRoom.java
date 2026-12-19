@@ -79,9 +79,9 @@ final class LanRoom {
         return true;
     }
 
-    synchronized String snapshot(int devices, boolean full) {
+    synchronized String snapshot(int devices, boolean full, String inviteUrl) {
         JSONObject state = object("type", "state", "id", id, "now", now(), "current", current.json(),
-                "devices", devices, "shared", true, "hostName", "اندروید");
+                "devices", devices, "shared", true, "hostName", "اندروید", "inviteUrl", inviteUrl);
         if (pending != null) put(state, "next", pending.json());
         if (full) put(state, "media", object("id", id, "name", filename, "duration", duration,
                 "size", size, "fingerprint", fingerprint, "contentType", "video/mp4"));

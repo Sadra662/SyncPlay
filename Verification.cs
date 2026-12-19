@@ -32,6 +32,19 @@ public partial class MainWindow
             await Task.Delay(800);
             var position = room.Inspect().actual;
             if (Math.Abs(position - 5700) > 250) throw new Exception("Second load failed: " + position + " state=" + vlc?.State + " " + string.Join(", ",room.Inspect().events));
+            for (int i = 0; i < 3; i++)
+            {
+                room.Command("seek", vlc!.Length - 850);
+                room.Command("play");
+                await Task.Delay(1500);
+                if (room.Inspect().state.Current.Playing) throw new Exception("End failed");
+                room.Command("play");
+                await Task.Delay(1100);
+                var replay = room.Inspect();
+                if (!replay.state.Current.Playing || replay.actual is < 250 or > 2000)
+                    throw new Exception("Replay failed: " + replay.actual);
+            }
+            room.Command("pause");
             File.WriteAllText(prefix + ".ok", $"Paused at {result.actual} ms; second file at {position} ms");
         }
         catch (Exception ex) { File.WriteAllText(prefix + ".err", ex.ToString()); }

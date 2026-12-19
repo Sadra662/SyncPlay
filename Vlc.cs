@@ -14,6 +14,7 @@ internal sealed class Vlc : IDisposable
     [DllImport(Lib, CallingConvention = Cdecl)] static extern nint libvlc_new(int count, [In, MarshalAs(UnmanagedType.LPArray, ArraySubType=UnmanagedType.LPStr)] string[] args);
     [DllImport(Lib, CallingConvention = Cdecl)] static extern void libvlc_release(nint instance);
     [DllImport(Lib, CallingConvention = Cdecl)] static extern nint libvlc_media_new_path(nint instance, [MarshalAs(UnmanagedType.LPUTF8Str)] string path);
+    [DllImport(Lib, CallingConvention = Cdecl)] static extern void libvlc_media_add_option(nint media, [MarshalAs(UnmanagedType.LPUTF8Str)] string option);
     [DllImport(Lib, CallingConvention = Cdecl)] static extern void libvlc_media_release(nint media);
     [DllImport(Lib, CallingConvention = Cdecl)] static extern nint libvlc_media_player_new(nint instance);
     [DllImport(Lib, CallingConvention = Cdecl)] static extern void libvlc_media_player_set_media(nint player, nint media);
@@ -48,6 +49,7 @@ internal sealed class Vlc : IDisposable
         resolved = true;
     }
 
+    readonly bool softwareDecode = Environment.GetEnvironmentVariable("SYNCPLAY_HW_DECODE") != "1";
     readonly nint instance;
     nint player;
     int volume = 75;
@@ -58,9 +60,12 @@ internal sealed class Vlc : IDisposable
     public Vlc(nint hwnd)
     {
         Resolve();
-        string[] options = hwnd == 0
-            ? ["--intf=dummy", "--vout=dummy", "--aout=dummy", "--no-video-title-show", "--no-sub-autodetect-file", "--file-caching=150"]
-            : ["--intf=dummy", "--no-video-title-show", "--no-sub-autodetect-file", "--file-caching=150"];
+        // VLC 3.0.23's D3D11VA decoder can crash the process on replay or teardown.
+        // Keep rendering enabled. Hardware decoding is opt-in on compatible drivers.
+        string[] options = ["--intf=dummy", "--no-video-title-show", "--no-sub-autodetect-file", "--file-caching=150"];
+        if (softwareDecode)
+            options = [.. options, "--avcodec-hw=none"];
+        if (hwnd == 0) options = [.. options, "--vout=dummy", "--aout=dummy"];
         instance = libvlc_new(options.Length, options);
         if (instance == 0) throw new InvalidOperationException("راه‌اندازی موتور VLC ممکن نشد.");
         player = libvlc_media_player_new(instance);
@@ -77,6 +82,8 @@ internal sealed class Vlc : IDisposable
     {
         var media = libvlc_media_new_path(instance, path);
         if (media == 0) throw new IOException("VLC نتوانست فایل را باز کند.");
+        // The player can override instance defaults. Apply the option to every new media item too.
+        if (softwareDecode) libvlc_media_add_option(media, ":avcodec-hw=none");
         libvlc_media_player_set_media(player, media);
         libvlc_media_release(media);
         libvlc_audio_set_mute(player, 1);
