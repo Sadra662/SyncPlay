@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,"><title>SyncPlay · اتاق اینترنتی</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="peerjs.min.js"></script><script defer src="online.js"></script>
+<script defer src="peerjs.min.js"></script><script defer src="phone-audio.js"></script><script defer src="online.js"></script>
 </head>
 <body><main id="cloud">
 <header><strong>Sync<span>Play</span></strong><a id="language" lang="en" href="#">English</a><button id="leave">بازگشت</button></header>
@@ -13,6 +13,7 @@
 <div id="entry">
 <label for="alias">نام شما</label><input id="alias" maxlength="32" placeholder="نام نمایشی" autocomplete="off">
 <button class="main" id="create">ساخت اتاق با فیلم یا آهنگ</button>
+<a class="phone-source" href="/action/audio-online" id="phoneOnline" hidden>اشتراک صدای گوشی</a>
 <div class="divider">یا</div>
 <label for="number">کد میزبان</label>
 <input id="number" dir="ltr" inputmode="numeric" maxlength="6" placeholder="— — — — — —" autocomplete="off">
@@ -23,7 +24,19 @@
 <div id="pin" dir="ltr"></div>
 <div id="people"></div>
 <div id="requests"></div>
-<h2 id="title" dir="auto"></h2>
+<div id="roomMediaTitle">
+  <div class="music-icon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 2 0 1 1-3-2h3m12 0a3 2 0 1 1-3-2h3"/></svg></div>
+  <div class="music-details"><small id="roomAudioType" hidden>MP3</small><h2 id="title" dir="auto"></h2></div>
+</div>
+<div id="phoneHost" hidden>
+  <div class="live-card">
+    <div class="music-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 2 0 1 1-3-2h3m12 0a3 2 0 1 1-3-2h3"/></svg></div>
+    <div class="music-details"><small>LIVE</small><strong>صدای زندهٔ گوشی</strong></div>
+  </div>
+  <p id="phoneStatus" role="status">هنوز صدایی دریافت نشده است. پخش را در برنامهٔ موسیقی شروع کنید.</p>
+  <p>حالا موسیقی را در برنامهٔ دلخواه پخش کنید. بعضی برنامه‌ها اجازهٔ اشتراک صدا نمی‌دهند.</p>
+  <a class="live-stop" href="stop-audio">پایان اشتراک صدا</a>
+</div>
 <video id="media" playsinline controls preload="auto"></video>
 <div id="guest" hidden>
 <button id="localOnline" class="main">انتخاب نسخهٔ محلی</button>

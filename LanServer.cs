@@ -71,7 +71,7 @@ internal sealed class LanServer(Room room) : IAsyncDisposable
             await next();
         });
         foreach (var (name, type) in new[] {
-            ("index.html", "text/html"), ("online.html","text/html"), ("peerjs.min.js","text/javascript"), ("online.js","text/javascript"), ("peerjs-LICENSE.txt","text/plain"), ("style.css", "text/css"), ("lang.js", "text/javascript"), ("app.js", "text/javascript"), ("sync.js", "text/javascript")
+            ("index.html", "text/html"), ("online.html","text/html"), ("peerjs.min.js","text/javascript"), ("online.js","text/javascript"), ("phone-audio.js","text/javascript"), ("peerjs-LICENSE.txt","text/plain"), ("style.css", "text/css"), ("lang.js", "text/javascript"), ("app.js", "text/javascript"), ("sync.js", "text/javascript")
         })
         {
             using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SyncPlay.mobile." + name)

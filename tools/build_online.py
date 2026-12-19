@@ -24,9 +24,9 @@ def build():
                         "<style>" + read("style.css") + "</style>")
     page = page.replace('<script src="lang.js"></script>',
                         "<script>" + inline("lang.js") + "</script>")
-    for script in ("peerjs.min.js", "online.js"):
+    for script in ("peerjs.min.js", "phone-audio.js", "online.js"):
         page = page.replace(f'<script defer src="{script}"></script>', "")
-    code = inline("peerjs.min.js") + "\n;\n" + inline("online.js")
+    code = "\n;\n".join(inline(script) for script in ("peerjs.min.js", "phone-audio.js", "online.js"))
     return page.replace("</body>", "<script>" + code + "\n</script></body>")
 
 

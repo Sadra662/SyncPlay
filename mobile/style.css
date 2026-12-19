@@ -118,12 +118,37 @@ body:has(.full){overflow:hidden}
 footer #source{display:block;width:100%;margin:6px 0}
 footer button,#onlineLink{background:#1b2029;border-radius:12px;padding:8px 12px;color:#d7e3ed;border:1px solid #333842;flex:1;white-space:nowrap;min-height:46px;justify-content:center}
 #onlineLink{font-size:13px}
-.screen.audio{aspect-ratio:auto;min-height:205px;background:radial-gradient(ellipse at 50% 20%,#193e37,#0f191c 75%);padding:24px 12px;gap:14px}
+.screen.audio{aspect-ratio:auto;min-height:132px;background:#101419;padding:16px var(--pad);gap:10px}
 .audio video{opacity:0;pointer-events:none}
-#music{max-width:90%;text-align:center;display:grid;gap:4px;position:relative;pointer-events:none}
-#music span{font:48px system-ui;color:var(--mint)}
-#track{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#music small{font-size:11px;letter-spacing:3px;color:#87aca3}
+#music{width:100%;display:flex;align-items:center;text-align:start;gap:14px;position:relative;pointer-events:none;padding:14px;background:#1a2228;border:1px solid #29363b;border-radius:16px}
+.music-icon{width:50px;height:50px;flex:none;display:grid;place-items:center;background:#263f3a;border-radius:12px;color:var(--mint)}
+.music-icon svg{width:27px;height:27px;stroke-width:1.75}
+.music-details{flex:1;min-width:0;display:grid;gap:4px}
+#track{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;letter-spacing:0}
+#music small{font-size:11px;letter-spacing:.8px;color:#91aaa4}
+.screen.audio + .deck{padding-top:16px}
+.screen.audio + .deck .title{display:none}
+.music-level{display:flex;align-items:center;gap:3px;height:24px}
+.music-level i{display:block;width:3px;height:8px;background:#80b7a9;border-radius:4px}
+.music-level i:nth-child(2){height:18px}
+.music-level i:nth-child(3){height:12px}
+.music-level i:nth-child(4){height:5px}
+.music-playing .music-level i{background:var(--mint);animation:music-meter .78s alternate ease-in-out infinite}
+.music-playing .music-level i:nth-child(2){animation-delay:-.3s}
+.music-playing .music-level i:nth-child(3){animation-delay:-.5s}
+.music-playing .music-level i:nth-child(4){animation-delay:-.15s}
+@keyframes music-meter{to{transform:scaleY(.35)}}
+@media(prefers-reduced-motion:reduce){.music-playing .music-level i{animation:none}}
+#homeActions .phone-source{margin-top:10px}
+.phone-source small{display:block;font-size:12px;color:#aab8bf;font-weight:400}
+#cloud .phone-source,.live-stop{display:block;text-align:center;padding:13px;border:1px solid #36554d;border-radius:12px;color:var(--mint);text-decoration:none;background:#172a27;font-weight:600;margin:8px 0}
+.live-stop{color:#ffb5a8;background:#2c2324;border-color:#52383a}
+.live-card{display:flex;align-items:center;gap:14px;padding:14px;background:#1a2228;border:1px solid #29363b;border-radius:16px;margin:15px 0}
+.live-card strong{font-size:16px;font-weight:650;letter-spacing:0}
+.live-card small{font-size:11px;color:#91aaa4;letter-spacing:.8px}
+#cloud:has(#phoneHost:not([hidden])) #roomMediaTitle{display:none}
+#roomMediaTitle.live-card #title{margin:0;font-size:16px;line-height:1.35}
+#hostLive #inviteImage{display:block;width:160px;height:160px;margin:12px auto;border:8px solid white;border-radius:8px}
 #cloud{max-width:680px;margin:auto;padding:0 20px 30px}
 #cloud header{padding:0;margin-bottom:20px}
 #cloud p{line-height:1.9;color:#b8c0ce;font-size:14px}
@@ -136,7 +161,7 @@ footer button,#onlineLink{background:#1b2029;border-radius:12px;padding:8px 12px
 #cloud .divider{text-align:center;color:#818e9e;margin:12px}
 #cloud header button{width:auto;color:var(--mint);background:none;border:none}
 #cloud video{position:static;width:100%;height:auto;max-height:56vh;background:#000;border-radius:16px;margin:12px 0}
-#cloud video.audio{height:94px}
+#cloud video.audio{height:58px;background:#1a2228}
 #cloud #people{font-size:14px;color:#bfc8d7;overflow-wrap:anywhere}
 #cloud #title{margin-top:20px;overflow-wrap:anywhere}
 #requests>div{background:#1b222a;border:1px solid #34444b;border-radius:15px;margin-top:10px;padding:12px;overflow-wrap:anywhere}

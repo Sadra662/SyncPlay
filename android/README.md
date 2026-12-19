@@ -1,6 +1,8 @@
-# SyncPlay Android 1.3.0
+# SyncPlay Android 1.4.0
 
 Tap **English** in the header to change the language. Tap **فارسی** to switch back. Android remembers your choice across rooms and restarts.
+
+On Android 10 and newer, tap **Share phone audio** on the home screen for a LAN room, or inside **Online room** for a six-digit internet room. Grant the Android audio and media-projection permissions, then open your preferred music player. The phone captures only playback from apps allowing Android's playback-capture API. Protected or capture-disabled audio may be silent. The app shows whether audio has been detected. LAN guests listen from the room QR or link, and internet guests join by code, get approved and tap streaming. The capture service continues while you use other apps and can be stopped in the room or from the foreground service notification. No recording is written to storage. There is a short streaming delay.
 
 Open SyncPlay on each device on the same trusted Wi-Fi or hotspot. The home screen lists nearby SyncPlay devices. Choose a device to invite it or select Create Room and pick MP3 or MP4. Android selects the LAN address. The manual fallback is under connection help. Guests can accept an invitation, request access from the device list, scan a room QR code or paste a session URL. Declining a request keeps the peer visible. Close the host player to end the room.
 

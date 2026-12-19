@@ -32,18 +32,25 @@ final class LanHost extends NanoWSD {
     private final Assets assets;
     private final Movie movie;
     private final String address;
+    private final boolean liveAudio;
     private final Set<Client> clients = ConcurrentHashMap.newKeySet();
     private final ScheduledExecutorService clock = Executors.newSingleThreadScheduledExecutor();
     private volatile String invitationQr = "";
     private volatile boolean closed;
+    volatile boolean audioDetected;
     private double lastBeat;
 
     LanHost(String address, LanRoom room, Assets assets, Movie movie) {
+        this(address, room, assets, movie, false);
+    }
+
+    LanHost(String address, LanRoom room, Assets assets, Movie movie, boolean liveAudio) {
         super(0);
         this.address = address;
         this.room = room;
         this.assets = assets;
         this.movie = movie;
+        this.liveAudio = liveAudio;
     }
 
     void open() throws IOException {
@@ -129,11 +136,13 @@ final class LanHost extends NanoWSD {
         String resource;
         String type;
         switch (path) {
-            case "": resource = "index.html"; type = "text/html"; break;
+            case "": resource = liveAudio ? "live.html" : "index.html"; type = "text/html"; break;
             case "online.html": resource = path; type = "text/html"; break;
             case "peerjs-LICENSE.txt": resource=path;type="text/plain";break;
             case "peerjs.min.js":
             case "online.js":
+            case "live.js":
+            case "phone-audio.js":
             case "lang.js":
             case "app.js":
             case "sync.js": resource = path; type = "text/javascript"; break;
@@ -141,7 +150,7 @@ final class LanHost extends NanoWSD {
             case "invite.png":
                 return newFixedLengthResponse(Response.Status.OK, "image/svg+xml", invitationQr);
             default:
-                return path.equals("movie/" + room.id) ? serveMovie(request) : reply(Response.Status.NOT_FOUND);
+                return !liveAudio && path.equals("movie/" + room.id) ? serveMovie(request) : reply(Response.Status.NOT_FOUND);
         }
         try (InputStream input = assets.open(resource)) {
             java.io.ByteArrayOutputStream data = new java.io.ByteArrayOutputStream();
@@ -206,12 +215,24 @@ final class LanHost extends NanoWSD {
     }
 
     private synchronized void publish() {
-        String state = room.snapshot(clients.size(), true, inviteUrl());
+        String state = snapshot();
         for (Client client : clients) client.enqueue(state);
     }
 
     private synchronized void refresh(Client client) {
-        client.enqueue(room.snapshot(clients.size(), true, inviteUrl()));
+        client.enqueue(snapshot());
+    }
+
+    private String snapshot() {
+        if (liveAudio) return LanRoom.object("type", "live", "devices", clients.size(), "audioDetected", audioDetected,
+                "inviteUrl", inviteUrl()).toString();
+        return room.snapshot(clients.size(), true, inviteUrl());
+    }
+
+    void broadcastAudio(byte[] pcm) {
+        if (!liveAudio || closed) return;
+        for (Client client : clients)
+            if (client.listening) client.enqueue(pcm);
     }
 
     @Override public void stop() {
@@ -222,7 +243,8 @@ final class LanHost extends NanoWSD {
     }
 
     private final class Client extends WebSocket {
-        final LinkedBlockingDeque<String> out = new LinkedBlockingDeque<>(12);
+        final LinkedBlockingDeque<Object> out = new LinkedBlockingDeque<>(12);
+        volatile boolean listening;
         volatile Thread sender;
         volatile int rtt = 40;
         double window = room.now();
@@ -237,7 +259,11 @@ final class LanHost extends NanoWSD {
             clients.add(this);
             sender = new Thread(() -> {
                 try {
-                    while (isOpen()) send(out.takeFirst());
+                    while (isOpen()) {
+                        Object message = out.takeFirst();
+                        if (message instanceof byte[]) send((byte[]) message);
+                        else send((String) message);
+                    }
                 } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                 } catch (IOException exception) {
@@ -249,7 +275,7 @@ final class LanHost extends NanoWSD {
             publish();
         }
 
-        void enqueue(String data) {
+        void enqueue(Object data) {
             if (!out.offerLast(data)) {
                 out.pollFirst();
                 out.offerLast(data);
@@ -262,6 +288,14 @@ final class LanHost extends NanoWSD {
             if (++received > 40 || frame.getBinaryPayload().length > 2048) return;
             try {
                 JSONObject input = new JSONObject(frame.getTextPayload());
+                if (liveAudio) {
+                    if ("listen".equals(input.optString("type"))) listening = true;
+                    if ("mute".equals(input.optString("type"))) {
+                        listening = false;
+                        out.removeIf(item -> item instanceof byte[]);
+                    }
+                    return;
+                }
                 switch (input.optString("type")) {
                     case "hello":
                         refresh(this);
@@ -292,6 +326,7 @@ final class LanHost extends NanoWSD {
         }
 
         void stopSender() {
+            listening = false;
             Thread thread = sender;
             if (thread != null && thread != Thread.currentThread()) thread.interrupt();
             if (clients.remove(this)) publish();

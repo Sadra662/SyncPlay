@@ -100,6 +100,8 @@ public final class MainActivity extends Activity {
     private static final int PICK_FILE = 20;
     private static final int PICK_HOST_VIDEO = 21;
     private static final int SCAN_PERMISSION = 22;
+    private static final int AUDIO_PERMISSION = 24;
+    private static final int CAPTURE_CONSENT = 25;
     private static final int BACKGROUND = Color.rgb(14, 15, 19);
     private static final String APP_ORIGIN = "https://appassets.androidplatform.net";
     private static final String HOME = APP_ORIGIN + "/mobile/index.html";
@@ -112,6 +114,8 @@ public final class MainActivity extends Activity {
     private String previousLink = "";
     private String hostAddress;
     private LanHost hosting;
+    private boolean captureOnline, capturePending, liveCapture;
+    private PhoneAudioService.Listener captureOwner;
     private AlertDialog scanner;
     private boolean startingHost;
     private int hostAttempt;
@@ -296,9 +300,14 @@ public final class MainActivity extends Activity {
         WebView browser = createBrowser();
         browser.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                if (!request.isForMainFrame() || !request.hasGesture() || view != web) return true;
+                if (!request.isForMainFrame() || view != web) return true;
                 String url = request.getUrl().toString();
+                if (url.equals(APP_ORIGIN + "/mobile/stop-audio") && onlinePage &&
+                        (APP_ORIGIN+"/mobile/online.html").equals(view.getUrl())) { showJoin(""); return true; }
+                if (!request.hasGesture()) return true;
                 if (languageAction(view, request, APP_ORIGIN+"/mobile/")) {showHomeMessage("");return true;}
+                if (url.equals(APP_ORIGIN + "/action/audio")) { beginPhoneAudio(false); return true; }
+                if (url.equals(APP_ORIGIN + "/action/audio-online") && onlinePage) { beginPhoneAudio(true); return true; }
                 if (url.equals(APP_ORIGIN + "/action/scan")) scanInvitation();
                 else if (url.equals(APP_ORIGIN + "/action/join")) showLinkDialog();
                 else if (url.equals(APP_ORIGIN + "/action/host") && !startingHost) {selectedFriend=""; chooseHostAddress();}
@@ -322,6 +331,7 @@ public final class MainActivity extends Activity {
                 else if (url.equals(APP_ORIGIN+"/mobile/lang.js")) {asset="lang.js";type="text/javascript";}
                 else if (url.equals(APP_ORIGIN + "/mobile/app.js")) { asset = "app.js"; type = "text/javascript"; }
                 else if (url.equals(APP_ORIGIN + "/mobile/sync.js")) { asset = "sync.js"; type = "text/javascript"; }
+                else if (url.equals(APP_ORIGIN + "/mobile/phone-audio.js")) { asset = "phone-audio.js"; type = "text/javascript"; }
                 else return forbidden();
                 try {
                     return new WebResourceResponse(type, "utf-8", 200, "OK", Collections.singletonMap(
@@ -411,6 +421,15 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if (code == AUDIO_PERMISSION) {
+            if (!capturePending) return;
+            if (results.length == 1 && results[0] == PackageManager.PERMISSION_GRANTED) requestCapture();
+            else {
+                capturePending = false;
+                audioMessage("اجازهٔ اشتراک صدا داده نشد.", "Audio sharing permission was declined.");
+            }
+            return;
+        }
         if (code != SCAN_PERMISSION || session != null) return;
         if (results.length == 1 && results[0] == PackageManager.PERMISSION_GRANTED) scanInvitation();
         else showHomeMessage(tr("برای اسکن به دوربین اجازه دهید، یا لینک جلسه را وارد کنید."));
@@ -436,6 +455,8 @@ public final class MainActivity extends Activity {
         browser.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (languageAction(view, request, parsed.toString())) return true;
+                if (liveCapture && hosting != null && request.isForMainFrame() && request.hasGesture() &&
+                        request.getUrl().toString().equals(parsed+"stop-audio")) { showJoin(""); return true; }
                 if (hosting!=null && request.isForMainFrame() && request.hasGesture() && request.getUrl().toString().startsWith(parsed+"device/")) {
                     selectDevice(request.getUrl().getLastPathSegment());return true;
                 }
@@ -606,7 +627,148 @@ public final class MainActivity extends Activity {
         }, "SyncPlay host startup").start();
     }
 
+    private void audioMessage(String fa, String en) {
+        String message = english ? en : fa;
+        if (onlinePage && web != null)
+            web.evaluateJavascript("window.phoneAudioError && window.phoneAudioError(" + JSONObject.quote(message) + ")", null);
+        else showHomeMessage(message);
+    }
+
+    private void beginPhoneAudio(boolean internet) {
+        if (capturePending || liveCapture || startingHost || session != null) return;
+        if (android.os.Build.VERSION.SDK_INT < 29) {
+            audioMessage("اشتراک صدای گوشی به اندروید ۱۰ یا بالاتر نیاز دارد.", "Phone audio sharing requires Android 10 or later.");
+            return;
+        }
+        captureOnline = internet;
+        if (!internet) {
+            List<String> addresses = localAddresses();
+            if (addresses.isEmpty()) {
+                audioMessage("ابتدا وای‌فای یا هات‌اسپات را روشن کنید.", "Connect to Wi-Fi or a hotspot first.");
+                return;
+            }
+            hostAddress = addresses.get(0);
+        }
+        capturePending = true;
+        new AlertDialog.Builder(this).setTitle(english ? "Share phone audio" : "اشتراک صدای گوشی")
+                .setMessage(english
+                        ? "Android will ask for permission to share playback. Choose the entire screen if asked. SyncPlay only receives media audio. Some apps block capture."
+                        : "اندروید اجازهٔ اشتراک پخش را می‌خواهد. اگر گزینهٔ انتخاب صفحه ظاهر شد، کل صفحه را انتخاب کنید. SyncPlay فقط صدای رسانه را دریافت می‌کند. بعضی برنامه‌ها اجازهٔ دریافت صدا نمی‌دهند.")
+                .setPositiveButton(english ? "Continue" : "ادامه", (dialog, button) -> {
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION);
+                    else requestCapture();
+                }).setNegativeButton(english ? "Cancel" : "لغو", (dialog, button) -> capturePending = false)
+                .setOnCancelListener(dialog -> capturePending = false).show();
+    }
+
+    private void requestCapture() {
+        try {
+            android.media.projection.MediaProjectionManager manager =
+                    getSystemService(android.media.projection.MediaProjectionManager.class);
+            startActivityForResult(manager.createScreenCaptureIntent(), CAPTURE_CONSENT);
+        } catch (Exception exception) {
+            capturePending = false;
+            audioMessage("اشتراک صدای گوشی در دسترس نیست.", "Phone audio sharing is unavailable.");
+        }
+    }
+
+    private void startPhoneAudio(int result, Intent consent) {
+        if (liveCapture || isFinishing() || isDestroyed()) return;
+        final boolean internet = captureOnline;
+        final String address = hostAddress;
+        final java.util.concurrent.atomic.AtomicBoolean queued = new java.util.concurrent.atomic.AtomicBoolean();
+        final java.util.concurrent.atomic.AtomicBoolean audible = new java.util.concurrent.atomic.AtomicBoolean();
+        final java.util.concurrent.atomic.AtomicReference<LanHost> audioHost = new java.util.concurrent.atomic.AtomicReference<>();
+        liveCapture = true;
+        PhoneAudioService.Listener listener = new PhoneAudioService.Listener() {
+            @Override public void started() {
+                if (captureOwner != this) return;
+                if (internet) {
+                    web.evaluateJavascript("window.startPhoneAudio && window.startPhoneAudio()", null);
+                    return;
+                }
+                new Thread(() -> {
+                    LanRoom room = new LanRoom("Live audio", 0, 0, "");
+                    LanHost server = new LanHost(address, room, name -> getAssets().open("mobile/" + name), null, true);
+                    try {
+                        server.open();
+                        runOnUiThread(() -> {
+                            if (captureOwner != this || isDestroyed()) { server.stop(); return; }
+                            hosting = server;
+                            audioHost.set(server);
+                            server.audioDetected = audible.get();
+                            nearby.room = room.id;
+                            openPlayer(URI.create(server.ownUrl()));
+                        });
+                    } catch (Exception exception) {
+                        server.stop();
+                        runOnUiThread(() -> {
+                            if (captureOwner == this) {
+                                stopPhoneAudio();
+                                audioMessage("اتاق صدای زنده باز نشد.", "Couldn’t open the live audio room.");
+                            }
+                        });
+                    }
+                }, "SyncPlay live room").start();
+            }
+
+            @Override public void samples(byte[] pcm) {
+                if (!internet) {
+                    LanHost server = audioHost.get();
+                    if (server != null) server.broadcastAudio(pcm);
+                    return;
+                }
+                if (!queued.compareAndSet(false, true)) return;
+                String encoded = android.util.Base64.encodeToString(pcm, android.util.Base64.NO_WRAP);
+                runOnUiThread(() -> {
+                    if (captureOwner != this || web == null || !onlinePage ||
+                            !(APP_ORIGIN+"/mobile/online.html").equals(web.getUrl())) {
+                        queued.set(false);
+                        return;
+                    }
+                    web.evaluateJavascript("window.phoneAudioChunk && window.phoneAudioChunk(" + JSONObject.quote(encoded) + ")",
+                            value -> queued.set(false));
+                });
+            }
+
+            @Override public void signal(boolean heard) {
+                audible.set(heard);
+                LanHost server = audioHost.get();
+                if (server != null) server.audioDetected = heard;
+                if (internet) runOnUiThread(() -> {
+                    if (captureOwner == this && web != null && onlinePage)
+                        web.evaluateJavascript("window.phoneAudioSignal && window.phoneAudioSignal(" + audible.get() + ")", null);
+                });
+            }
+
+            @Override public void ended(boolean failed) {
+                if (captureOwner != this) return;
+                showJoin(failed ? (english ? "Couldn’t capture phone audio." : "دریافت صدای گوشی ممکن نشد.") : "");
+            }
+        };
+        captureOwner = listener;
+        PhoneAudioService.requested = listener;
+        Intent service = new Intent(this, PhoneAudioService.class)
+                .putExtra("result", result).putExtra("consent", consent).putExtra("english", english);
+        try { startForegroundService(service); }
+        catch (Exception exception) {
+            stopPhoneAudio();
+            audioMessage("دریافت صدای گوشی ممکن نشد.", "Couldn’t capture phone audio.");
+        }
+    }
+
+    private void stopPhoneAudio() {
+        capturePending = false;
+        if (captureOwner == null) return;
+        if (PhoneAudioService.requested == captureOwner) PhoneAudioService.requested = null;
+        captureOwner = null;
+        liveCapture = false;
+        stopService(new Intent(this, PhoneAudioService.class));
+    }
+
     private void stopHost() {
+        stopPhoneAudio();
         LanHost server = hosting;
         hosting = null;
         if(nearby!=null) nearby.room="";
@@ -666,13 +828,20 @@ public final class MainActivity extends Activity {
 
     @Override protected void onStop() {
         if (scanner != null) scanner.dismiss();
-        if (nearby!=null) nearby.visible=false;
-        if(multicast!=null && multicast.isHeld()) multicast.release();
+        if (nearby!=null) nearby.visible=liveCapture && !captureOnline;
+        if(!liveCapture && multicast!=null && multicast.isHeld()) multicast.release();
         super.onStop();
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == CAPTURE_CONSENT) {
+            if (!capturePending) return;
+            capturePending = false;
+            if (resultCode == RESULT_OK && data != null) startPhoneAudio(resultCode, data);
+            else audioMessage("اجازهٔ اشتراک صدا داده نشد.", "Audio sharing permission was declined.");
+            return;
+        }
         if (requestCode == PICK_HOST_VIDEO) {
             if(resultCode!=RESULT_OK) selectedFriend="";
             if (resultCode == RESULT_OK && data != null) hostMovie(data.getData());

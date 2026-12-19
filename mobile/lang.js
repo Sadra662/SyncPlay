@@ -117,7 +117,23 @@ window.I18n = (() => {
     ["مدت فایل قابل خواندن نیست.", "Couldn’t read the file duration."],
     ["مدت فایل با نسخهٔ میزبان هم‌خوان نیست.", "The file duration differs from the host’s version."],
     ["فایل محلی آماده است. میزبان پخش را کنترل می‌کند.", "Local file ready. The host controls playback."],
-    ["فایل در این مرورگر پخش نمی‌شود.", "This browser can’t play the file."]
+    ["فایل در این مرورگر پخش نمی‌شود.", "This browser can’t play the file."],
+    ["اشتراک صدای گوشی", "Share phone audio"],
+    ["موسیقی از برنامه‌های دیگر · وای‌فای", "Music from other apps · Wi-Fi"],
+    ["صدای زندهٔ گوشی", "Live phone audio"],
+    ["شنیدن صدای میزبان", "Listen to host"],
+    ["قطع صدای زنده", "Mute live audio"],
+    ["حالا موسیقی را در برنامهٔ دلخواه پخش کنید. بعضی برنامه‌ها اجازهٔ اشتراک صدا نمی‌دهند.", "Play music in your preferred app. Some apps block audio sharing."],
+    ["پایان اشتراک صدا", "Stop sharing audio"],
+    ["در حال اشتراک صدای گوشی", "Sharing phone audio"],
+    ["در حال شنیدن صدای گوشی", "Listening to phone audio"],
+    ["برای شنیدن صدا دکمهٔ پخش را بزنید.", "Tap the play button to listen."],
+    ["این مرورگر نمی‌تواند صدای زنده را پخش کند.", "This browser can’t play live audio."],
+    ["اشتراک صدای گوشی در دسترس نیست.", "Phone audio sharing is unavailable."],
+    ["اجازهٔ اشتراک صدا داده نشد.", "Audio sharing permission was declined."],
+    ["اشتراک صدای گوشی به اندروید ۱۰ یا بالاتر نیاز دارد.", "Phone audio sharing requires Android 10 or later."],
+    ["دریافت صدای گوشی ممکن نشد.", "Couldn’t capture phone audio."],
+    ["هنوز صدایی دریافت نشده است. پخش را در برنامهٔ موسیقی شروع کنید.", "No audio detected yet. Start playback in your music app."]
   ]);
   const query = new URLSearchParams(location.search);
   const packaged = location.origin === "https://appassets.androidplatform.net";

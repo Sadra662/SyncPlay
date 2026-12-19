@@ -47,6 +47,7 @@ function controls() {
   for (const id of ["toggle","back","ahead","position","rates"]) $(id).disabled = !allow;
   const desired = state?.next ?? state?.current;
   $("toggle").classList.toggle("playing", !!desired?.playing);
+  $("music").classList.toggle("music-playing", !video.paused && !video.ended);
   I18n.label($("toggle"), desired?.playing ? "مکث" : "پخش");
   $("rateLabel").textContent = (desired?.rate ?? 1) + "×";
   $("rates").value = desired?.rate ?? 1;
@@ -413,8 +414,9 @@ $("expand").onclick = async () => {
 document.addEventListener("fullscreenchange", () => fullscreen(!!document.fullscreenElement));
 player.addEventListener("pointerdown", reveal);
 player.addEventListener("pointermove", reveal);
-video.addEventListener("play", reveal);
-video.addEventListener("pause", reveal);
+video.addEventListener("play", () => { $("music").classList.add("music-playing"); reveal(); });
+video.addEventListener("pause", () => { $("music").classList.remove("music-playing"); reveal(); });
+video.addEventListener("ended", () => $("music").classList.remove("music-playing"));
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") fullscreen(false);
   if (["BUTTON","SELECT","INPUT"].includes(e.target.tagName)) return;
