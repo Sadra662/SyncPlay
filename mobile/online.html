@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fa"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,"><title>SyncPlay · اتاق اینترنتی</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="peerjs.min.js"></script><script defer src="online.js"></script>
+</head>
+<body><main id="cloud">
+<header><strong>Sync<span>Play</span></strong><a id="language" lang="en" href="#">English</a><button id="leave">بازگشت</button></header>
+<section dir="rtl">
+<h1>اتاق اینترنتی</h1>
+<p id="info" role="status">با اینترنت و کد ۶ رقمی، از هر شبکه‌ای به هم وصل شوید.</p>
+<div id="entry">
+<label for="alias">نام شما</label><input id="alias" maxlength="32" placeholder="نام نمایشی" autocomplete="off">
+<button class="main" id="create">ساخت اتاق با فیلم یا آهنگ</button>
+<div class="divider">یا</div>
+<label for="number">کد میزبان</label>
+<input id="number" dir="ltr" inputmode="numeric" maxlength="6" placeholder="— — — — — —" autocomplete="off">
+<button id="join">پیوستن به اتاق</button>
+<p>اتصال از طریق سرویس رایگان PeerJS انجام می‌شود. میزبان باید ورود را تأیید کند. فقط نام دلخواهتان را وارد کنید. امکان اتصال به شرایط شبکه بستگی دارد.</p>
+</div>
+<div id="live" hidden>
+<div id="pin" dir="ltr"></div>
+<div id="people"></div>
+<div id="requests"></div>
+<h2 id="title" dir="auto"></h2>
+<video id="media" playsinline controls preload="auto"></video>
+<div id="guest" hidden>
+<button id="localOnline" class="main">انتخاب نسخهٔ محلی</button>
+<button id="stream">استریم از میزبان</button>
+<button id="again">همگام‌سازی دوباره</button>
+</div>
+<button id="enable" class="main" hidden>فعال کردن پخش</button>
+</div>
+<input type="file" id="file" accept=".mp4,.mov,.mp3,video/mp4,video/quicktime,audio/mpeg" hidden>
+</section>
+</main>
+<script src="lang.js"></script></body></html>

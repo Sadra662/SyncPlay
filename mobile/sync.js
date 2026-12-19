@@ -54,6 +54,14 @@ export class Session {
   get now() { return performance.now() + (this.offset ?? 0); }
   send(data) { if (this.connected) this.ws.send(JSON.stringify(data)); }
   ping() {
+    if (this.connected && this.events.running?.() && this.offset!==null && this.samples.length>0) {
+      // Keep the socket alive without a round trip or media position updates.
+      if (performance.now()-(this.lastKeepAlive??-Infinity)>7000) {
+        this.lastKeepAlive=performance.now();
+        this.send({type:"keepalive"});
+      }
+      return;
+    }
     if (this.connected) this.send({type:"ping", t:performance.now(), rtt:this.rtt, ...this.events.report()});
   }
   burst() {

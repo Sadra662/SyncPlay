@@ -20,15 +20,9 @@ strong span,.health svg,#local,#cc[aria-pressed=true]{color:var(--mint)}
 #status.online:before{background:var(--mint)}
 .screen{position:relative;background:black;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-#activate,#message,#homeScan{position:relative;max-width:90%;z-index:1;padding:10px 18px;font-size:14px;font-weight:600;text-align:center;border-radius:12px}
-#activate,#homeScan{background:var(--mint);color:#080f0e;box-shadow:0 2px 24px #0006}
+#activate,#message{position:relative;max-width:90%;z-index:1;padding:11px 18px;font-size:14px;font-weight:600;text-align:center;border-radius:12px}
+#activate{background:var(--mint);color:#080f0e;box-shadow:0 2px 24px #0006}
 #message{position:absolute;background:#111c}
-#homeScan,#homeActions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;touch-action:manipulation}
-#homeActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;gap:6px}
-#homeActions a{font:inherit;color:var(--mint)}
-#homeMessage{width:100%;margin:0;text-align:center;color:#ffd698;font-size:13px}
-#homeMessage:empty{display:none}
-.app-home footer>#source,.app-home footer>button{display:none}
 .deck{padding:0 var(--pad)}
 .title{height:clamp(50px,13vw,66px);gap:10px}
 h1{font-size:clamp(18px,4.5vw,22px);font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -86,3 +80,81 @@ body:has(.full){overflow:hidden}
  .utilities{height:55px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.app-home #player,.app-home .health,.app-home footer{display:none}
+.app-home main{max-width:540px}
+.app-home header{height:72px}
+.app-home #status:before,.near i{background:var(--mint)}
+#homeActions{padding:0 20px 30px}
+#homeActions h1{font-size:clamp(23px,6.6vw,32px);letter-spacing:-.5px}
+#homeActions p,#homeActions details,.internet small{color:#afb6c4;font-size:14px;line-height:1.9;margin:6px 0}
+#homeActions .intro{margin:18px 0 24px}
+#homeActions a,.peer,#onlineLink{display:flex;align-items:center;text-decoration:none;min-height:55px;gap:10px;font-weight:600;color:white;border:1px solid #30353d;background:#1a1e25;padding:10px 15px;border-radius:15px;touch-action:manipulation}
+#homeActions svg{width:24px;height:24px;color:var(--mint);stroke-width:1.8}
+#homeActions .primary{background:var(--mint);border:0;color:#09241b;font-size:17px;min-height:60px}
+#homeActions .primary svg{color:#09241b}
+.primary span,.internet b,.peer small{margin-inline-start:auto}
+.primary span{font-size:13px;font-weight:500;opacity:.8}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#homeActions .duo a{justify-content:center;padding:8px;font-size:14px;gap:7px}
+#homeActions a:active,.peer:active{transform:scale(.98)}
+#homeActions .near{margin:26px 0 20px;min-height:128px}
+.near i{width:8px;height:8px;display:inline-block;border-radius:50%;box-shadow:0 0 0 5px #40f5bf13;margin:0 5px}
+.near h2{font-size:17px}
+#homeActions #myDevice{font-size:12px}
+#homeActions #nearEmpty{border:1px dashed #353b45;padding:15px;border-radius:14px;text-align:center}
+#homeActions #homeMessage:not(:empty){color:#ffd698;background:#28221c;padding:10px;border-radius:12px}
+#homeActions .internet{background:#171c28}
+.internet b{font-size:26px;color:#b1bcda}
+#homeActions .internet svg{color:#a7bfff}
+.internet small{display:block;font-weight:400;font-size:12px;margin:0}
+#homeActions details{padding:10px 3px}
+#homeActions summary{cursor:pointer}
+#homeActions details a{background:none;color:var(--mint);border:0}
+.peer{margin:8px 0;font-size:14px}
+.peer b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.peer small{color:var(--mint);flex:none;font-size:13px}
+#hostList{max-height:160px;overflow:auto}
+footer #source{display:block;width:100%;margin:6px 0}
+footer button,#onlineLink{background:#1b2029;border-radius:12px;padding:8px 12px;color:#d7e3ed;border:1px solid #333842;flex:1;white-space:nowrap;min-height:46px;justify-content:center}
+#onlineLink{font-size:13px}
+.screen.audio{aspect-ratio:auto;min-height:205px;background:radial-gradient(ellipse at 50% 20%,#193e37,#0f191c 75%);padding:24px 12px;gap:14px}
+.audio video{opacity:0;pointer-events:none}
+#music{max-width:90%;text-align:center;display:grid;gap:4px;position:relative;pointer-events:none}
+#music span{font:48px system-ui;color:var(--mint)}
+#track{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#music small{font-size:11px;letter-spacing:3px;color:#87aca3}
+#cloud{max-width:680px;margin:auto;padding:0 20px 30px}
+#cloud header{padding:0;margin-bottom:20px}
+#cloud p{line-height:1.9;color:#b8c0ce;font-size:14px}
+#cloud label{display:block;color:#aab4c6;font-size:14px;min-height:0;margin-top:16px}
+#cloud button,#cloud input{width:100%;border-radius:14px;border:1px solid #333a45;padding:13px;font:inherit;margin:7px 0;background:#1a2029;color:#fff;min-height:50px}
+#cloud button{font-weight:bold}
+#cloud button.main{color:#05251d;background:var(--mint)}
+#cloud #number,#pin{font:600 26px monospace;letter-spacing:7px;text-align:center}
+#pin{font-size:38px;letter-spacing:9px;color:var(--mint);margin:18px 0}
+#cloud .divider{text-align:center;color:#818e9e;margin:12px}
+#cloud header button{width:auto;color:var(--mint);background:none;border:none}
+#cloud video{position:static;width:100%;height:auto;max-height:56vh;background:#000;border-radius:16px;margin:12px 0}
+#cloud video.audio{height:94px}
+#cloud #people{font-size:14px;color:#bfc8d7;overflow-wrap:anywhere}
+#cloud #title{margin-top:20px;overflow-wrap:anywhere}
+#requests>div{background:#1b222a;border:1px solid #34444b;border-radius:15px;margin-top:10px;padding:12px;overflow-wrap:anywhere}
+#requests button{width:auto;margin:5px}
+
+footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+footer #source{grid-column:1/-1}
+footer button,#onlineLink{padding:9px 5px;white-space:normal;text-align:center}
+footer #lan[hidden] ~ #invite + #onlineLink{grid-column:1/-1}
+.app-home footer{display:none}
+
+#language{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;font-size:14px;font-weight:600;text-decoration:none;color:var(--mint);background:#172a27;border-radius:12px}
+:lang(en) .internet b{transform:rotate(180deg)}
+html[lang="en"] #homeActions p,html[lang="en"] #homeActions details{line-height:1.55}
+@media(max-width:390px){
+  header strong{font-size:21px}
+  #language{padding:0 8px;font-size:13px}
+  #status,#cloud header button{font-size:12px;padding:0 5px}
+  #homeActions .primary{font-size:15px}
+  .primary span{font-size:12px}
+}

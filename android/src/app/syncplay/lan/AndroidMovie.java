@@ -10,7 +10,6 @@ import android.provider.OpenableColumns;
 
 import java.io.EOFException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Locale;
 
 final class AndroidMovie implements LanHost.Movie {
@@ -24,25 +23,26 @@ final class AndroidMovie implements LanHost.Movie {
 
     LanRoom read(Context context) throws IOException {
         String name = displayName();
-        if (!name.toLowerCase(Locale.ROOT).endsWith(".mp4"))
-            throw new IOException("برای میزبانی از گوشی، فایل MP4 انتخاب کنید.");
+        boolean music = name.toLowerCase(Locale.ROOT).endsWith(".mp3");
+        if (!music && !name.toLowerCase(Locale.ROOT).endsWith(".mp4"))
+            throw new IOException("برای میزبانی از گوشی، فایل MP3 یا MP4 انتخاب کنید.");
         long duration;
         MediaMetadataRetriever metadata = new MediaMetadataRetriever();
         try {
             metadata.setDataSource(context, uri);
-            if (!"yes".equals(metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO)))
-                throw new IOException("فایل انتخاب‌شده ویدیو ندارد.");
+            if (!"yes".equals(metadata.extractMetadata(music ? MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO : MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO)))
+                throw new IOException("محتوای فایل با پسوند آن سازگار نیست.");
             duration = Long.parseLong(metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
-            if (duration <= 0) throw new IOException("مدت فیلم قابل خواندن نیست.");
+            if (duration <= 0) throw new IOException("مدت فایل قابل خواندن نیست.");
         } catch (IllegalArgumentException exception) {
-            throw new IOException("این فایل MP4 روی اندروید باز نشد.", exception);
+            throw new IOException("این فایل MP3 یا MP4 روی اندروید باز نشد.", exception);
         } finally {
             metadata.release();
         }
 
         try (ParcelFileDescriptor.AutoCloseInputStream input = open(0)) {
             long length = input.getChannel().size();
-            if (length <= 0) throw new IOException("ابتدا فیلم را روی حافظهٔ گوشی دانلود کنید.");
+            if (length <= 0) throw new IOException("ابتدا فایل را روی حافظهٔ گوشی دانلود کنید.");
             byte[] sample = new byte[(int) Math.min(32768, length)];
             int fingerprint = 0x811c9dc5;
             for (long offset : new long[]{0, (length - sample.length) / 2, length - sample.length}) {
@@ -50,7 +50,7 @@ final class AndroidMovie implements LanHost.Movie {
                 int filled = 0;
                 while (filled < sample.length) {
                     int received = input.read(sample, filled, sample.length - filled);
-                    if (received < 0) throw new EOFException("فایل فیلم کامل خوانده نشد.");
+                    if (received < 0) throw new EOFException("فایل رسانه کامل خوانده نشد.");
                     filled += received;
                 }
                 for (byte value : sample) fingerprint = (fingerprint ^ (value & 0xff)) * 0x01000193;

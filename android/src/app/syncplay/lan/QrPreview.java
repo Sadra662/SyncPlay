@@ -26,6 +26,8 @@ final class QrPreview extends SurfaceView implements SurfaceHolder.Callback {
     private final QRCodeReader reader = new QRCodeReader();
     private final Runnable sample = this::requestSample;
     private Camera camera;
+    private boolean autofocus;
+    private long nextFocus;
     private Camera.Size size;
 
     QrPreview(Activity activity, Consumer<URI> onResult, Runnable onFailure) {
@@ -51,6 +53,12 @@ final class QrPreview extends SurfaceView implements SurfaceHolder.Callback {
             List<String> focus = params.getSupportedFocusModes();
             if (focus != null && focus.contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE))
                 params.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE);
+            else if (focus != null && focus.contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO))
+                params.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO);
+            else if (focus != null && focus.contains(Camera.Parameters.FOCUS_MODE_AUTO)) {
+                autofocus=true;
+                params.setFocusMode(Camera.Parameters.FOCUS_MODE_AUTO);
+            }
             camera.setParameters(params);
             size = camera.getParameters().getPreviewSize();
             camera.setPreviewDisplay(holder);
@@ -83,6 +91,10 @@ final class QrPreview extends SurfaceView implements SurfaceHolder.Callback {
 
     private void requestSample() {
         try {
+            if (camera!=null && autofocus && android.os.SystemClock.elapsedRealtime()>nextFocus) {
+                nextFocus=android.os.SystemClock.elapsedRealtime()+1500;
+                try { camera.autoFocus((ok,cam)->{}); } catch(RuntimeException ignored) {}
+            }
             if (camera != null) camera.setOneShotPreviewCallback(this::decode);
         } catch (RuntimeException exception) {
             fail();
@@ -91,21 +103,26 @@ final class QrPreview extends SurfaceView implements SurfaceHolder.Callback {
 
     private void decode(byte[] data, Camera source) {
         if (source != camera) return;
-        if (data != null && data.length >= size.width * size.height) {
-            try {
-                PlanarYUVLuminanceSource pixels = new PlanarYUVLuminanceSource(data, size.width, size.height,
-                        0, 0, size.width, size.height, false);
-                URI session = SessionLink.parse(reader.decode(new BinaryBitmap(new HybridBinarizer(pixels))).getText());
-                if (session != null) {
-                    close();
-                    onResult.accept(session);
-                    return;
-                }
-            } catch (ReaderException ignored) {
-                // Keep scanning when the frame has no readable invitation.
+        final int width=size.width, height=size.height;
+        if(data==null || data.length<width*height){postDelayed(sample,150);return;}
+        new Thread(()->{
+            URI found=null;
+            for(boolean inverted:new boolean[]{false,true}){
+                try{
+                    PlanarYUVLuminanceSource pixels=new PlanarYUVLuminanceSource(data,width,height,0,0,width,height,false);
+                    BinaryBitmap frame=new BinaryBitmap(new HybridBinarizer(inverted?pixels.invert():pixels));
+                    found=SessionLink.parse(reader.decode(frame,java.util.Collections.singletonMap(
+                        com.google.zxing.DecodeHintType.TRY_HARDER,true)).getText());
+                    if(found!=null)break;
+                }catch(ReaderException | RuntimeException ignored) { }
             }
-        }
-        postDelayed(sample, 140);
+            final URI result=found;
+            post(()->{
+                if(camera!=source)return;
+                if(result!=null){close();onResult.accept(result);}
+                else postDelayed(sample,120);
+            });
+        },"SyncPlay QR").start();
     }
 
     private void fail() {

@@ -11,6 +11,15 @@ public partial class MainWindow
         try
         {
             verifyMode = true;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                LanguageChoice.Toggle(persist: false);
+                ApplyLanguage();
+                var expected = LanguageChoice.English ? "Choose video or music" : "انتخاب فیلم یا آهنگ";
+                if (Choose.Content as string != expected ||
+                    (NearbyList.FlowDirection == System.Windows.FlowDirection.LeftToRight) != LanguageChoice.English)
+                    throw new Exception("Language switch failed");
+            }
             Networks.ItemsSource = new[] { new Adapter(IPAddress.Loopback, "Loopback") };
             Networks.SelectedIndex = 0;
             Volume.Value = 0;

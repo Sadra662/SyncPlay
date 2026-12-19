@@ -62,7 +62,7 @@ internal sealed class LanServer(Room room) : IAsyncDisposable
             headers["Referrer-Policy"] = "no-referrer";
             headers["X-Content-Type-Options"] = "nosniff";
             headers["Cross-Origin-Resource-Policy"] = "same-origin";
-            headers["Content-Security-Policy"] = $"default-src 'self'; connect-src 'self' ws://{authority}; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+            headers["Content-Security-Policy"] = $"default-src 'self'; connect-src 'self' ws://{authority} https://0.peerjs.com wss://0.peerjs.com; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
             if (req.Host.Value != authority || !(req.Path.Value?.StartsWith(key, StringComparison.Ordinal) ?? false))
             {
                 ctx.Response.StatusCode = 404;
@@ -71,7 +71,7 @@ internal sealed class LanServer(Room room) : IAsyncDisposable
             await next();
         });
         foreach (var (name, type) in new[] {
-            ("index.html", "text/html"), ("style.css", "text/css"), ("app.js", "text/javascript"), ("sync.js", "text/javascript")
+            ("index.html", "text/html"), ("online.html","text/html"), ("peerjs.min.js","text/javascript"), ("online.js","text/javascript"), ("peerjs-LICENSE.txt","text/plain"), ("style.css", "text/css"), ("lang.js", "text/javascript"), ("app.js", "text/javascript"), ("sync.js", "text/javascript")
         })
         {
             using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SyncPlay.mobile." + name)

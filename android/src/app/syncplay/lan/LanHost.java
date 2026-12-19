@@ -120,7 +120,7 @@ final class LanHost extends NanoWSD {
         response.addHeader("Cross-Origin-Resource-Policy", "same-origin");
         response.addHeader("X-Content-Type-Options", "nosniff");
         response.addHeader("Content-Security-Policy", "default-src 'self'; connect-src 'self' ws://" + host +
-                "; media-src 'self' blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'");
+                " https://0.peerjs.com wss://0.peerjs.com; media-src 'self' blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'");
         return response;
     }
 
@@ -130,6 +130,11 @@ final class LanHost extends NanoWSD {
         String type;
         switch (path) {
             case "": resource = "index.html"; type = "text/html"; break;
+            case "online.html": resource = path; type = "text/html"; break;
+            case "peerjs-LICENSE.txt": resource=path;type="text/plain";break;
+            case "peerjs.min.js":
+            case "online.js":
+            case "lang.js":
             case "app.js":
             case "sync.js": resource = path; type = "text/javascript"; break;
             case "style.css": resource = path; type = "text/css"; break;
@@ -177,7 +182,7 @@ final class LanHost extends NanoWSD {
             InputStream data = request.getMethod() == Method.HEAD
                     ? new ByteArrayInputStream(new byte[0]) : movie.open(start);
             Response reply = newFixedLengthResponse(header == null ? Response.Status.OK : Response.Status.PARTIAL_CONTENT,
-                    "video/mp4", data, end - start + 1);
+                    room.contentType, data, end - start + 1);
             reply.addHeader("Accept-Ranges", "bytes");
             if (header != null) reply.addHeader("Content-Range", "bytes " + start + "-" + end + "/" + room.size);
             return reply;

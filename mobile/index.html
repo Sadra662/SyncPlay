@@ -12,13 +12,33 @@
 </head>
 <body>
 <main>
-  <header><strong>Sync<span>Play</span></strong><div id="status" role="status">اتصال…</div></header>
+  <header><strong>Sync<span>Play</span></strong><a id="language" lang="en" href="#">English</a><div id="status" role="status">اتصال…</div></header>
+  <section id="homeActions" hidden dir="rtl">
+    <div class="intro">
+      <h1>با هم پخش کنیم</h1>
+      <p>یک نفر فیلم یا آهنگ را انتخاب کند. بقیه روی همان وای‌فای یا هات‌اسپات، دعوت را می‌پذیرند.</p>
+    </div>
+    <a class="primary" href="/action/host"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>ساخت اتاق <span>فیلم یا آهنگ</span></a>
+    <div class="duo">
+      <a id="homeScan" href="/action/scan"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6M5 12h14"/></svg>اسکن QR</a>
+      <a href="/action/join"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M7 11l-2 2a4 4 0 0 0 6 6l3-3M17 13l2-2a4 4 0 0 0-6-6l-3 3"/></svg>ورود با لینک</a>
+    </div>
+    <p id="homeMessage" role="status"></p>
+    <section class="near">
+      <h2><i></i>دستگاه‌های نزدیک</h2>
+      <p id="myDevice"></p>
+      <div id="nearList"></div>
+      <p id="nearEmpty">در حال جست‌وجو… SyncPlay را روی دستگاه دیگر هم باز کنید.</p>
+    </section>
+    <a href="online.html" class="internet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18M12 3q8 9 0 18"/></svg><div>اتاق اینترنتی<small>ساخت یا ورود با کد ۶ رقمی</small></div><b>‹</b></a>
+    <details><summary>راهنمای اتصال</summary>روی میزبان «ساخت اتاق» را بزنید و فایل را انتخاب کنید. کد QR و لینک در همان اتاق نمایش داده می‌شود. اگر دستگاه‌ها دیده نمی‌شوند، محدودیت هات‌اسپات یا دسترسی شبکهٔ محلی را بررسی کنید.<a href="/action/manual">تنظیم دستی نشانی میزبان</a></details>
+  </section>
   <section id="player" aria-label="پخش فیلم">
     <div class="screen" id="screen">
       <video id="film" playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video>
       <button id="activate" hidden>فعال کردن پخش روی این دستگاه</button>
       <div id="message" dir="rtl" hidden></div>
-      <a id="homeScan" dir="rtl" href="/action/scan" hidden>اسکن QR جلسه</a>
+      <div id="music" hidden><span>♫</span><strong dir="auto" id="track"></strong><a id="language" lang="en" href="#">English</a><small>MP3</small></div>
     </div>
     <div class="deck">
       <div class="title">
@@ -71,26 +91,24 @@
   </section>
   <footer dir="rtl">
     <span id="source"></span>
-    <button id="local">انتخاب فایل از روی دستگاه</button>
+    <button id="local">فایل روی دستگاه</button>
     <button id="lan" hidden>پخش از ویندوز</button>
-    <button id="invite" type="button" aria-haspopup="dialog" disabled>QR جلسه</button>
-    <nav id="homeActions" aria-label="اتصال به جلسه" hidden>
-      <a href="/action/host">ساخت جلسه روی این گوشی</a>
-      <a href="/action/join">وارد کردن لینک</a>
-      <p id="homeMessage" role="status"></p>
-    </nav>
+    <button id="invite" type="button" aria-haspopup="dialog" disabled>دعوت و QR</button>
+    <a id="onlineLink" href="online.html">اتاق اینترنتی</a>
   </footer>
   <dialog id="inviteDialog" dir="rtl" aria-labelledby="inviteTitle">
     <h2 id="inviteTitle">QR همین جلسه</h2>
     <p>با دوربین دستگاه دیگر اسکن کنید. دستگاه‌ها باید روی همان شبکه باشند.</p>
+    <div id="hostList"></div>
     <img id="inviteImage" alt="QR اتصال به جلسهٔ SyncPlay" hidden>
     <p id="inviteError" role="status" hidden>QR بارگیری نشد. اتصال به میزبان را بررسی کنید.</p>
     <input id="inviteLink" type="text" dir="ltr" aria-label="لینک جلسه" readonly>
     <button id="copyInvite" type="button">کپی لینک</button>
     <form method="dialog"><button>بستن</button></form>
   </dialog>
-  <input id="localFile" type="file" accept=".mp4,.mov,video/mp4,video/quicktime" hidden>
+  <input id="localFile" type="file" accept=".mp3,.mp4,.mov,audio/mpeg,video/mp4,video/quicktime" hidden>
   <input id="subFile" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden>
 </main>
+<script src="lang.js"></script>
 </body>
 </html>

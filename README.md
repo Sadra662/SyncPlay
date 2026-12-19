@@ -2,15 +2,15 @@
 
 # SyncPlay
 
-**Watch the same video together over your local network.**
+**Watch videos and listen to music together on Wi-Fi, a hotspot or the internet.**
 
-[**⬇️ Download**](https://github.com/Sadra662/SyncPlay/releases/tag/v1.3.1) · [راهنمای فارسی](docs/GUIDE-fa.md) · [Report a bug](https://github.com/Sadra662/SyncPlay/issues)
+[**⬇️ Download**](https://github.com/Sadra662/SyncPlay/releases/tag/v1.4.0) · [راهنمای فارسی](docs/GUIDE-fa.md) · [Report a bug](https://github.com/Sadra662/SyncPlay/issues)
 
 </div>
 
 <div dir="rtl">
 
-SyncPlay برنامه‌ای رایگان برای تماشای هماهنگ فیلم روی چند دستگاه در یک شبکهٔ محلی است. روی ویندوز فیلم را باز کنید و با QR یا لینک جلسه، گوشی، تبلت یا لپ‌تاپ را به اتاق متصل کنید. برای استفاده در شبکهٔ محلی به اینترنت نیاز ندارید.
+در SyncPlay می‌توانید فیلم یا موسیقی را روی چند دستگاه با هم پخش کنید. برای استفاده روی وای‌فای یا هات‌اسپات نیازی به اینترنت ندارید. برای اتصال از دو شبکهٔ متفاوت، از اتاق اینترنتی با کد شش‌رقمی استفاده کنید. دکمهٔ English در بالای صفحه زبان برنامه را تغییر می‌دهد.
 
 </div>
 
@@ -18,40 +18,47 @@ SyncPlay برنامه‌ای رایگان برای تماشای هماهنگ ف�
 
 | Platform | Download | Requirements |
 |---|---|---|
-| Windows | [SyncPlay 1.3.1 x64 (full)](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.1/SyncPlay-Windows-1.3.1-x64.exe) | Windows x64, VLC 3 x64 |
-| Windows | [SyncPlay 1.3.1 x64 (compact)](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.1/SyncPlay-Windows-1.3.1-x64-Runtime.exe) | Windows x64, VLC 3 x64, .NET 8 runtimes |
-| Android | [SyncPlay 1.2.2](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.1/SyncPlay-Android-1.2.2.apk) | Android 8.0+ |
+| Windows | [SyncPlay 1.4.0 x64 (full)](https://github.com/Sadra662/SyncPlay/releases/download/v1.4.0/SyncPlay-Windows-1.4.0-x64.exe) | Windows x64, VLC 3 x64 |
+| Windows | [SyncPlay 1.4.0 x64 (compact)](https://github.com/Sadra662/SyncPlay/releases/download/v1.4.0/SyncPlay-Windows-1.4.0-x64-Runtime.exe) | Windows x64, VLC 3 x64, .NET 8 runtimes |
+| Android | [SyncPlay 1.3.0](https://github.com/Sadra662/SyncPlay/releases/download/v1.4.0/SyncPlay-Android-1.3.0.apk) | Android 8.0+ |
+| Web | [Online rooms 1.4.0](https://github.com/Sadra662/SyncPlay/releases/download/v1.4.0/SyncPlay-Online-1.4.0.html) | Download and open in a WebRTC browser with internet access |
 | iPhone, iPad and other devices | Scan the host's session QR in your browser | Shared local network |
 
-[SHA-256 checksums](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.1/SHA256SUMS.txt) · [Source ZIP](https://github.com/Sadra662/SyncPlay/releases/download/v1.3.1/SyncPlay-source-1.3.1.zip)
+[SHA-256 checksums](https://github.com/Sadra662/SyncPlay/releases/download/v1.4.0/SHA256SUMS.txt) · [Source ZIP](https://github.com/Sadra662/SyncPlay/releases/download/v1.4.0/SyncPlay-source-1.4.0.zip)
 
-## Features
+## Language
 
-- Synchronized play, pause, seek and playback rate across devices.
-- Host a room from Windows with VLC or from Android with an MP4 file.
-- Join by QR code or copy the session URL from the player's QR dialog.
-- Stream from the host or sync a local copy. Playback catches up when the device reconnects.
-- Optional remote playback controls and local subtitle, mute and fullscreen settings.
-- Android uses the web player's layout on launch and can scan session QR codes, enter a link, or host a LAN room.
-
-<img src="docs/android-preview.png" width="330" alt="SyncPlay Android player and join controls">
+Tap **English** at the top of the window or player. Tap **فارسی** to switch back. The apps remember the setting on each device. Web storage is specific to the browser and site address. A new host or port may require choosing again.
 
 ## Quick start
 
-1. Install VLC 3 x64 and open the full Windows executable. The compact executable also needs the .NET Desktop Runtime 8 and ASP.NET Core Runtime 8 (x64) from the [.NET 8 download page](https://dotnet.microsoft.com/en-us/download/dotnet/8.0).
-2. Connect all devices to one trusted Wi-Fi network or hotspot.
-3. Select a video and choose the matching local network interface.
-4. In Android, tap the QR scan button on the player or enter the session link. On iPhone and iPad, scan the QR with the camera.
-5. Activate playback on each device and enjoy synchronized viewing.
+1. Open SyncPlay on devices connected to the same trusted Wi-Fi or hotspot. On Windows install VLC 3 x64. The compact executable also needs both the .NET Desktop Runtime 8 and ASP.NET Core Runtime 8 (x64) from the [.NET 8 download page](https://dotnet.microsoft.com/en-us/download/dotnet/8.0).
+2. On Android tap **Create room** and pick an MP3 or MP4. On Windows click **Choose video or music**. Windows also accepts MOV and MKV.
+3. Accept the invitation or choose the host under **Nearby devices**. The host approves join requests. Declined invitations can be retried from the list. Windows guests join in the default browser.
+4. If discovery is blocked, use the room QR or link. On iPhone or iPad scan with the camera. Tap to enable playback if prompted.
+5. Stream from the host or choose **Local file** for the same recording. Normal playback does not seek or change speed on ping. Use **Resync** after an interruption. Volume, subtitles and full screen are local.
 
-For browser streaming, MP4 with H.264 video and AAC audio is recommended. MKV or other formats supported by VLC may need a compatible local copy on a phone. See the [complete Persian guide](docs/GUIDE-fa.md).
+For browser streaming, use MP3 or MP4 with H.264 video and AAC audio. MKV may require a compatible local copy. See the [Persian guide](docs/GUIDE-fa.md).
+
+<img src="docs/android-preview.png" width="330" alt="Android home screen showing example nearby devices">
+
+## Online rooms
+
+Select **Online room** on Android or **6-digit code** on Windows, or open the standalone HTML download. Choose a file to host, share the code privately and approve only expected guests. A name and code do not prove identity. The [PeerJS public service](https://peerjs.com/server/cloud) handles signaling. Media travels over WebRTC. Some networks block peer connections. Streaming requires media capture support in the host browser. Guests can also choose matching local files. [PeerJS license](mobile/peerjs-LICENSE.txt)
 
 ## Network and compatibility
 
-Sessions use local HTTP and WebSocket connections. Share session URLs only with trusted participants on a private network. Internet port forwarding is unnecessary.
+Nearby discovery advertises device names and room availability on UDP 43821. Some access points isolate clients. LAN sessions use unencrypted HTTP and WebSocket connections. Share session URLs only with trusted participants on a private network. Do not expose the port to the internet.
 
-Android 1.2.2 appears as **SyncPlay**. It keeps the application ID and signing certificate of 1.2.1, so you can update that installation directly. If you have 1.2.0, uninstall it before installing 1.2.2 because its signing certificate was different.
+Android 1.3.0 appears as **SyncPlay** and supports updates from 1.2.1 and 1.2.2 using the original application ID and certificate. The older 1.2.0 used a different certificate.
 
-Windows 1.3.1 uses software decoding by default to avoid crashes during replay and shutdown on some VLC 3 installations. This may increase CPU use. See the [Persian guide](docs/GUIDE-fa.md) for the hardware decoding option.
+Windows uses software decoding by default to avoid crashes during replay and shutdown on some VLC 3 installations. This may increase CPU use. See the [Persian guide](docs/GUIDE-fa.md) for the hardware decoding option.
+
+## Build
+
+- Windows release builds use the .NET 8 SDK and `dotnet publish -c Release -r win-x64 --self-contained true -p:SyncPlayTargetFramework=net8.0-windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true`.
+- See [Android build instructions](android/README.md) for the signed APK.
+- To bundle the online room as a single file, run `python tools/build_online.py SyncPlay-Online-1.4.0.html` with Python 3.10 or later.
 
 When reporting a problem, include platform versions, whether you streamed or played a local copy, and reproduction steps. Remove real session URLs and private file paths from reports.
+

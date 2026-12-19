@@ -13,6 +13,7 @@ internal record Media(string Id, string Name, long Size, string Fingerprint, lon
 {
     public static string? ContentTypeFor(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {
+        ".mp3" => "audio/mpeg",
         ".mp4" => "video/mp4",
         ".mov" => "video/quicktime",
         ".mkv" => "video/x-matroska",
@@ -21,7 +22,7 @@ internal record Media(string Id, string Name, long Size, string Fingerprint, lon
 
     internal static Media Read(FileStream file, long duration)
     {
-        if (file.Length == 0 || duration <= 0) throw new InvalidDataException("فایل ویدیو معتبر نیست.");
+        if (file.Length == 0 || duration <= 0) throw new InvalidDataException("فایل رسانه معتبر نیست.");
         // A cheap mismatch check for optional local playback, not an authentication hash.
         var block = new byte[(int)Math.Min(32768, file.Length)];
         uint hash = 2166136261;

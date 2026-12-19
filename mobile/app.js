@@ -5,11 +5,10 @@ const video = $("film"), slider = $("position"), player = $("player");
 const home = location.origin === "https://appassets.androidplatform.net" && location.pathname === "/mobile/index.html";
 let state, localURL, armed = false, dragging = false, failure = "", playingPromise;
 let localFile = null, localReady = false, localVariant = false, lanEnabled = false, sourceRevision = 0;
-let deadline, lastSeek = -Infinity, seekId = -1, lastRate = 1, captions, noticeTimer;
-let rateAdjusted = -Infinity, lastPosition = -1, moving = false, seekCost = 0;
-let correctedPause = -1;
-let largeLocalDriftSince = null;
-let awaitingState = true, resuming = false;
+let deadline, applied, captions, noticeTimer, audioStart;
+let awaitingState = true;
+const native = new URLSearchParams(location.search).get("native")==="1";
+$("onlineLink").hidden=native;
 let showInvitation = new URLSearchParams(location.search).get("invite") === "1";
 const time = ms => {
   const secs = Math.floor(ms / 1000), h = Math.floor(secs / 3600);
@@ -18,12 +17,12 @@ const time = ms => {
 };
 function notice(text = "") {
   clearTimeout(noticeTimer);
-  $("notice").textContent = text;
+  I18n.text($("notice"), text);
   $("notice").hidden = !text;
   if (text) noticeTimer = setTimeout(() => notice(), 5500);
 }
 function overlay(text = "") {
-  $("message").textContent = text;
+  I18n.text($("message"), text);
   $("message").hidden = !text;
   const ready = localURL ? localReady : lanEnabled;
   $("activate").hidden = !!text || armed || !state?.media || !ready;
@@ -35,7 +34,7 @@ function sourceMessage() {
   return lanEnabled ? "" : "نسخهٔ همین فیلم را از Files انتخاب کنید.";
 }
 function status(text, online) {
-  $("status").textContent = text;
+  I18n.text($("status"), text);
   $("status").classList.toggle("online", !!online);
 }
 function progress(pos) {
@@ -48,7 +47,7 @@ function controls() {
   for (const id of ["toggle","back","ahead","position","rates"]) $(id).disabled = !allow;
   const desired = state?.next ?? state?.current;
   $("toggle").classList.toggle("playing", !!desired?.playing);
-  $("toggle").setAttribute("aria-label", desired?.playing ? "مکث" : "پخش");
+  I18n.label($("toggle"), desired?.playing ? "مکث" : "پخش");
   $("rateLabel").textContent = (desired?.rate ?? 1) + "×";
   $("rates").value = desired?.rate ?? 1;
   $("devices").textContent = awaitingState ? "—" : state?.devices ?? "—";
@@ -60,20 +59,13 @@ function controls() {
   if (!allow) dragging = false;
 }
 function resetSource(file = null, useLan = false, variant = false) {
+  audioStart=null;
   sourceRevision++;
   video.pause();
   playingPromise = null;
   armed = false;
   failure = "";
-  seekId = -1;
-  lastSeek = -Infinity;
-  lastPosition = -1;
-  moving = false;
-  seekCost = 0;
-  largeLocalDriftSince = null;
-  correctedPause = -1;
-  lastRate = null;
-  rateAdjusted = -Infinity;
+  applied = null;
   if (localURL) URL.revokeObjectURL(localURL);
   localFile = file;
   localReady = false;
@@ -82,14 +74,21 @@ function resetSource(file = null, useLan = false, variant = false) {
   localURL = null;
   video.preload = file ? "auto" : "metadata";
   if (file) {
-    const type = /\.mov$/i.test(file.name) ? "video/quicktime" : "video/mp4";
+    const type = /\.mp3$/i.test(file.name) ? "audio/mpeg" : /\.mov$/i.test(file.name) ? "video/quicktime" : "video/mp4";
     localURL = URL.createObjectURL(file.type === type ? file : file.slice(0, file.size, type));
   }
-  const hosted = state?.hostName ? "پخش از میزبان " + state.hostName : "پخش از ویندوز";
-  $("source").textContent = file ? "فایل روی دستگاه" : useLan ? hosted : "";
-  $("lan").textContent = hosted;
+  const audio = state?.media?.contentType === "audio/mpeg";
+  $("screen").classList.toggle("audio",audio);
+  $("music").hidden = !audio;
+  $("track").textContent = audio ? (file?.name ?? state.media.name).replace(/\.mp3$/i,"") : "";
+  $("cc").hidden = $("expand").hidden = audio;
+  $("localFile").accept = audio ? ".mp3,audio/mpeg" : ".mp4,.mov,video/mp4,video/quicktime";
+  const hostName = state?.hostName;
+  const hosted = hostName ? t => t("پخش از میزبان") + " " + t(hostName) : "پخش از ویندوز";
+  I18n.text($("source"), file ? "فایل روی دستگاه" : useLan ? hosted : "");
+  I18n.text($("lan"), hosted);
   $("lan").hidden = !state?.media || useLan;
-  $("activate").textContent = variant ? "نسخهٔ همان فیلم است؛ همگام کن" : "فعال کردن پخش روی این دستگاه";
+  I18n.text($("activate"), variant ? "این همان نسخه است؛ همگام کن" : file ? "فعال کردن فایل محلی" : "فعال کردن پخش از میزبان");
   if (state?.media) {
     if (localURL) video.src = localURL;
     else video.removeAttribute("src");
@@ -119,7 +118,10 @@ const session = home ? null : new Session({
       // Start Matroska rooms without a media request. Safari can join with a
       // matching local edit while VLC plays the original.
       resetSource(null, !!data.media && !/\.mkv$/i.test(data.media.name));
-      resuming = false;
+    }
+    if (native && changed && lanEnabled) {
+      armed=true;
+      I18n.text($("source"), "آمادهٔ پخش از میزبان");
     }
     status(data.shared ? "متصل" : "فقط تماشا", true);
     overlay(sourceMessage());
@@ -130,19 +132,15 @@ const session = home ? null : new Session({
     }
     schedule();
   },
+  running() { return armed && !video.paused && !video.ended; },
   clock() {
     $("ping").textContent = session.rtt + " ms";
-    schedule();
   },
   offline() {
+    audioStart=null;
     clearTimeout(deadline);
     awaitingState = true;
-    resuming = armed;
-    moving = false;
-    lastPosition = -1;
-    correctedPause = -1;
-    seekCost = 0;
-    largeLocalDriftSince = null;
+    applied = null;
     status("اتصال دوباره…", false);
     overlay("ارتباط با میزبان قطع شد. در حال تلاش دوباره…");
     $("ping").textContent = $("drift").textContent = $("devices").textContent = "—";
@@ -160,6 +158,12 @@ const session = home ? null : new Session({
 function schedule() {
   clearTimeout(deadline);
   if (awaitingState || !state?.media || session.offset === null) return;
+  if(native && armed && lanEnabled && !video.getAttribute("src") &&
+     (state.current.playing || state.next?.playing || state.current.pos>0 || state.next?.pos>0)) {
+    video.preload="auto";
+    video.src="movie/"+state.id;
+    I18n.text($("source"), "پخش از میزبان");
+  }
   const wait = state.next?.at - session.now;
   if (wait > 0) deadline = setTimeout(schedule, Math.ceil(wait));
   follow();
@@ -188,89 +192,68 @@ function activate() {
   // Safari grants audible playback in a direct user gesture. Prime only this
   // element, leaving the room timeline unchanged when someone joins.
   const a = target(state, session.now);
-  if (video.readyState && Math.abs(video.currentTime * 1000 - a.pos) > 15) {
-    video.currentTime = Math.min(video.duration, a.pos / 1000);
-    seekId = a.seek;
-    lastSeek = performance.now();
-  }
+  applied = null;
   requestPlay();
   if (!a.playing) video.pause();
   follow();
 }
+// Only a transport change, a source change or an explicit resync may touch the decoder.
+// Pongs, device lists, progress updates and VLC clock reanchors are read-only.
 function follow() {
-  if (awaitingState || !state?.media || !session.connected || session.offset === null) return;
+  if (awaitingState || !state?.media || !session.connected || session.offset === null ||
+      !armed || failure || !video.readyState) return;
   const a = target(state, session.now);
-  if (!dragging) progress(a.pos);
-  if (!armed || failure || !video.readyState) {
-    $("drift").textContent = "—";
-    return;
+  const old = applied;
+  if (old && old.seek===a.seek && old.rate===a.rate && old.playing===a.playing) return;
+  applied = a;
+  const starting = a.playing && !old?.playing;
+  const move = !old || old.seek!==a.seek || (old.playing && !a.playing) || starting;
+  // Capture the scheduled position at the start command. Audio devices can
+  // open late, so measure startup once, independent of all later clock probes.
+  audioStart = starting && state.media.contentType==="audio/mpeg"
+    ? {anchor:a, at:performance.now()} : null;
+  if (!a.playing && !video.paused) video.pause();
+  if (move) {
+    const end = Number.isFinite(video.duration) ? video.duration : state.media.duration/1000;
+    const pos = Math.min(end,a.pos/1000);
+    if (Math.abs(video.currentTime-pos) > .035 || (video.ended && a.playing)) video.currentTime = pos;
   }
-  const now = performance.now();
-  const elapsed = now - lastSeek;
-  if (a.playing && !video.seeking && !video.paused && lastPosition >= 0 &&
-      video.currentTime > lastPosition && video.currentTime - lastPosition < .65) moving = true;
-  lastPosition = video.currentTime;
-  const localEnd = localURL && Number.isFinite(video.duration) ? video.duration * 1000 : Infinity;
-  const desiredPosition = Math.min(a.pos, localEnd);
-  let error = video.currentTime * 1000 - desiredPosition;
-  const distance = Math.abs(error);
-  $("drift").textContent = video.seeking || video.readyState < 2 ? "—" :
-    (error >= .5 ? "+" : "") + Math.round(error) + " ms";
-  if (!a.playing) {
-    moving = false;
-    if (!video.paused) video.pause();
-  }
-  // The host may have kept playing while this device was disconnected,
-  // without incrementing the shared seek counter. Catch up once on rejoin.
-  const jumped = a.seek !== seekId || (resuming && distance > 100);
-  resuming = false;
-  const settled = moving && elapsed > 1400 && !video.seeking && video.readyState >= 3;
-  // A local decoder may need to rebuild its buffer after every seek. Let
-  // moderate drift settle by adjusting speed, and require sustained evidence
-  // of a large error before interrupting playback again.
-  if (localURL && a.playing && !jumped && settled && !video.paused && distance > 1100)
-    largeLocalDriftSince ??= now;
-  else largeLocalDriftSince = null;
-  const stale = a.playing ? (localURL
-    ? largeLocalDriftSince !== null && now - largeLocalDriftSince >= 2000 && elapsed >= 7000
-    : distance > 190 && moving && elapsed > 1050 && video.readyState >= 3)
-    : distance > 48 && elapsed > 450 && correctedPause !== a.rev;
-  if (jumped || (stale && !video.seeking)) {
-    if (distance > 15 || (video.ended && a.playing)) {
-      const end = Number.isFinite(video.duration) ? video.duration : state.media.duration / 1000;
-      // Some decoders need a noticeable interval to show the first frame after
-      // each seek. Estimate that cost only during automatic moving corrections.
-      if (a.playing && !jumped && !localURL)
-        seekCost = Math.max(0, Math.min(95, seekCost - .55 * error / a.rate));
-      const advance = a.playing && end * 1000 - a.pos > 600 ? seekCost * a.rate : 0;
-      if (!a.playing && !jumped) correctedPause = a.rev;
-      video.currentTime = Math.min(end, (a.pos + advance) / 1000);
-      lastSeek = now;
-      moving = false;
-      largeLocalDriftSince = null;
-      lastPosition = video.currentTime;
-    }
-    seekId = a.seek;
-    error = 0;
-  }
-  // Small errors converge without flushing the browser's decode buffer.
-  let tweak = 0;
-  if (a.playing && settled && moving && Math.abs(error) > (localURL ? 80 : 48)) {
-    if (localURL) tweak = Math.max(-.06, Math.min(.06, -Math.round(error / 50) / 100)) * a.rate;
-    else if (Math.abs(error) < 190) tweak = -Math.sign(error) * .06;
-  }
-  const rate = a.rate + tweak;
-  if (jumped || lastRate !== a.rate || (Math.abs(video.playbackRate - rate) > .005 &&
-      (!a.playing || (settled && now - rateAdjusted > 950)))) {
-    if (lastRate !== a.rate) video.defaultPlaybackRate = a.rate;
-    video.playbackRate = rate;
-    lastRate = a.rate;
-    rateAdjusted = now;
-  }
-  if (a.playing && video.paused && !video.seeking && !video.ended && !document.hidden) requestPlay();
+  if (video.defaultPlaybackRate!==a.rate) video.defaultPlaybackRate=a.rate;
+  if (video.playbackRate!==a.rate) video.playbackRate=a.rate;
+  if (a.playing && video.paused && !video.ended && !document.hidden) requestPlay();
 }
-if (session) setInterval(follow, 140);
-video.addEventListener("seeked", () => follow());
+video.addEventListener("playing",()=>{
+  const start=audioStart;
+  audioStart=null;
+  if (!start) return;
+  setTimeout(()=>{
+    if(applied!==start.anchor || !armed || awaitingState || failure || video.paused || video.seeking || video.ended) return;
+    const wanted=(start.anchor.pos + (performance.now()-start.at)*start.anchor.rate)/1000;
+    if(wanted<video.duration-.45 && Math.abs(video.currentTime-wanted)>.095) video.currentTime=wanted;
+  },240);
+});
+function displayTime(){
+  if (awaitingState || !state?.media || session.offset===null) return;
+  const a=target(state,session.now);
+  if (!video.paused) $("ping").textContent="—";
+  if(!dragging) progress(armed && video.readyState>=2 ? Math.min(state.media.duration,video.currentTime*1000) : a.pos);
+  const delta=Math.round(video.currentTime*1000-a.pos);
+  $("drift").textContent=!armed||video.seeking||video.readyState<2 ? "—" : (delta>0?"+":"")+delta+" ms";
+}
+if (session) {
+  if ("mediaSession" in navigator) {
+    for (const [action,handler] of Object.entries({
+      play:()=>command("play"),pause:()=>command("pause"),
+      seekbackward:()=>command("skip",-10000),seekforward:()=>command("skip",10000),
+      seekto:details=>command("seek",details.seekTime*1000)
+    })) { try {navigator.mediaSession.setActionHandler(action,handler)}catch{} }
+  }
+  setInterval(displayTime,250);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden) applied=null;});
+}
+video.addEventListener("seeked", () => {
+  if (applied?.playing && armed && video.paused && !video.ended && !document.hidden && !awaitingState) requestPlay();
+});
 video.addEventListener("loadedmetadata", () => {
   if (localURL && video.currentSrc === localURL) {
     const length = video.duration * 1000;
@@ -278,11 +261,12 @@ video.addEventListener("loadedmetadata", () => {
     const tolerance = Math.min(1000, Math.max(125, expected * .02));
     if (!Number.isFinite(length) || Math.abs(length - expected) > tolerance) {
       resetSource();
-      failure = "مدت این فایل با فیلم میزبان هم‌خوان نیست. نسخهٔ همان تدوین را انتخاب کنید.";
+      failure = "مدت این فایل با فایل میزبان هم‌خوان نیست. همان نسخه را انتخاب کنید.";
       overlay(sourceMessage());
       return;
     }
     localReady = true;
+    if(native && !localVariant) { armed=true; controls(); }
     overlay(sourceMessage());
   }
   follow();
@@ -291,13 +275,13 @@ video.addEventListener("canplay", () => follow());
 video.addEventListener("error", () => {
   if (!state?.media || !video.error || !video.getAttribute("src")) return;
   if (localURL) {
-    failure = "مرورگر فایل محلی را باز نکرد. نسخهٔ MOV یا MP4 با تصویر H.264 و صدای AAC را انتخاب کنید.";
+    failure = state.media.contentType==="audio/mpeg" ? "فایل MP3 قابل پخش نیست." : "مرورگر فایل محلی را باز نکرد. نسخهٔ MOV یا MP4 با تصویر H.264 و صدای AAC را انتخاب کنید.";
     overlay(sourceMessage());
     controls();
     return;
   }
-  failure = video.error.code === 2 ? "دریافت فیلم متوقف شد. همگام‌سازی دوباره را بزنید." :
-    "این فایل روی دستگاه پخش نشد. نسخهٔ MP4 با تصویر H.264 و صدای AAC را امتحان کنید.";
+  failure = video.error.code === 2 ? "دریافت فایل متوقف شد. همگام‌سازی دوباره را بزنید." :
+    state.media.contentType==="audio/mpeg" ? "این فایل MP3 روی دستگاه پخش نشد." : "این فایل روی دستگاه پخش نشد. نسخهٔ MP4 با تصویر H.264 و صدای AAC را امتحان کنید.";
   overlay(failure);
   controls();
 });
@@ -322,7 +306,7 @@ $("align").onclick = () => {
   $("align").classList.add("flash");
   setTimeout(() => $("align").classList.remove("flash"), 500);
   if (failure) resetSource(localFile, lanEnabled, localVariant);
-  seekId = -1;
+  applied = null;
   session.refresh();
 };
 $("local").onclick = () => $("localFile").click();
@@ -330,7 +314,7 @@ $("lan").onclick = () => resetSource(null, true);
 $("invite").onclick = () => {
   const image = $("inviteImage");
   const link = $("inviteLink");
-  $("copyInvite").textContent = "کپی لینک";
+  I18n.text($("copyInvite"), "کپی لینک");
   link.value = state.inviteUrl || new URL(".", location.href).href;
   $("inviteError").hidden = true;
   image.onerror = () => { image.hidden = true; $("inviteError").hidden = false; };
@@ -348,17 +332,18 @@ $("copyInvite").onclick = async () => {
     // LAN HTTP pages normally have no asynchronous Clipboard API.
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(link.value);
     else if (!document.execCommand("copy")) throw Error();
-    $("copyInvite").textContent = "کپی شد";
+    I18n.text($("copyInvite"), "کپی شد");
   } catch {
-    $("copyInvite").textContent = "لینک را نگه دارید و کپی کنید";
+    I18n.text($("copyInvite"), "لینک را نگه دارید و کپی کنید");
   }
 };
 $("localFile").onchange = async e => {
   const file = e.target.files[0], media = state?.media, revision = ++sourceRevision;
   e.target.value = "";
   if (!file || !media) return;
-  if (!/\.(mov|mp4)$/i.test(file.name) || !file.size)
-    return notice("فایل ویدیوی MOV یا MP4 انتخاب کنید.");
+  const audio=media.contentType==="audio/mpeg";
+  if (!(audio ? /\.mp3$/i : /\.(mov|mp4)$/i).test(file.name) || !file.size)
+    return notice(audio ? "آهنگ MP3 انتخاب کنید." : "فایل ویدیوی MOV یا MP4 انتخاب کنید.");
   try {
     const sameFile = file.size === media.size && await fingerprint(file) === media.fingerprint;
     if (revision === sourceRevision && state?.id === media.id) resetSource(file, false, !sameFile);
@@ -414,7 +399,7 @@ function reveal() {
 function fullscreen(on) {
   player.classList.toggle("full", on);
   $("expand").setAttribute("aria-pressed", on);
-  $("expand").setAttribute("aria-label", on ? "خروج از تمام‌صفحه" : "تمام‌صفحه");
+  I18n.label($("expand"), on ? "خروج از تمام‌صفحه" : "تمام‌صفحه");
   reveal();
 }
 $("expand").onclick = async () => {
@@ -440,6 +425,26 @@ if (home) {
   document.body.classList.add("app-home");
   $("homeScan").hidden = false;
   $("homeActions").hidden = false;
-  status("آمادهٔ اتصال", false);
+  status("آمادهٔ اتصال", true);
 }
 controls();
+
+let lastList="";
+window.nearbyDevices=(devices,me,hosting)=>{
+  const signature=JSON.stringify([devices,me,hosting]);
+  if(signature===lastList)return;
+  lastList=signature;
+  I18n.text($("myDevice"), t => t("این دستگاه ·") + " " + me);
+  $("nearEmpty").hidden=devices.length>0;
+  const list=$(hosting?"hostList":"nearList");
+  list.replaceChildren();
+  for(const d of devices) {
+    if(!/^[a-f0-9]{32}$/.test(d.id))continue;
+    const row=document.createElement("a"),name=document.createElement("b"),action=document.createElement("small");
+    row.className="peer";
+    row.href=(hosting?"device/":"/action/device/")+d.id;
+    name.dir="auto";name.textContent=d.name;
+    I18n.text(action, hosting?"دعوت":d.host?"پیوستن":"ساخت و دعوت");
+    row.append(name,action);list.append(row);
+  }
+};

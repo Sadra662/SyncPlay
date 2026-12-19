@@ -24,22 +24,28 @@
    </Setter>
   </Style>
   <Style TargetType="Slider"><Setter Property="Focusable" Value="False"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
-  <Style TargetType="TextBlock" x:Key="Label"><Setter Property="Foreground" Value="#AEB5C2"/><Setter Property="TextAlignment" Value="Right"/><Setter Property="FlowDirection" Value="RightToLeft"/></Style>
+  <Style TargetType="TextBlock" x:Key="Label"><Setter Property="Foreground" Value="#AEB5C2"/><Setter Property="TextAlignment" Value="{DynamicResource LabelAlignment}"/><Setter Property="FlowDirection" Value="{DynamicResource ReadingOrder}"/></Style>
  </Window.Resources>
  <Grid>
   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel x:Name="Header" Margin="22,16">
    <TextBlock FontWeight="Bold" FontSize="26" VerticalAlignment="Center">Sync<Run Foreground="{StaticResource Mint}">Play</Run></TextBlock>
-   <Button x:Name="Choose" DockPanel.Dock="Right" Content="انتخاب فیلم" Background="{StaticResource Mint}" Foreground="#111419" Padding="22,10" Click="SelectFile"/>
+   <Button x:Name="LanguageSwitch" DockPanel.Dock="Right" Content="English" Margin="10,0,0,0" Click="SwitchLanguage" Foreground="{StaticResource Mint}"/>
+   <Button x:Name="Choose" DockPanel.Dock="Right" Content="{DynamicResource ChooseMedia}" Background="{StaticResource Mint}" Foreground="#111419" Padding="22,10" Click="SelectFile"/>
    <TextBlock x:Name="Filename" TextTrimming="CharacterEllipsis" Margin="20,0" VerticalAlignment="Center" Foreground="#BCC2CC"/>
   </DockPanel>
   <Grid Grid.Row="1" Background="Black">
    <WindowsFormsHost x:Name="VideoHost" Visibility="Hidden"/>
+   <StackPanel x:Name="MusicPanel" Visibility="Collapsed" VerticalAlignment="Center" Margin="40">
+    <TextBlock Text="♫" Foreground="{StaticResource Mint}" HorizontalAlignment="Center" FontSize="60"/>
+    <TextBlock x:Name="MusicName" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+    <TextBlock Text="MP3" HorizontalAlignment="Center" Margin="0,10" Foreground="#AEB5C2"/>
+   </StackPanel>
    <StackPanel x:Name="Welcome" VerticalAlignment="Center" HorizontalAlignment="Center">
-    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="46" Foreground="{StaticResource Mint}" Text="&#xE768;" HorizontalAlignment="Center"/>
-    <TextBlock x:Name="Hint" Margin="0,20,0,6" FontWeight="SemiBold" FontSize="20" FlowDirection="RightToLeft" Text="فایل ویدیو را اینجا رها کنید"/>
-    <TextBlock Text="یا از «انتخاب فیلم» استفاده کنید" Style="{StaticResource Label}" HorizontalAlignment="Center"/>
+
+    <TextBlock x:Name="Hint" Margin="0,20,0,6" FontWeight="SemiBold" FontSize="20" FlowDirection="{DynamicResource ReadingOrder}" Text="{DynamicResource DropMedia}"/>
+    <TextBlock Text="MP3  ·  MP4  ·  MKV  ·  MOV" Style="{StaticResource Label}" HorizontalAlignment="Center"/>
    </StackPanel>
   </Grid>
   <StackPanel x:Name="Transport" Grid.Row="2" Margin="20,10,20,18" IsEnabled="False">
@@ -49,10 +55,10 @@
     <Slider x:Name="Progress" IsMoveToPointEnabled="True" Minimum="0" Maximum="1" Height="24"/>
    </DockPanel>
    <DockPanel>
-    <Button x:Name="Speaker" FontFamily="Segoe MDL2 Assets" Content="&#xE767;" FontSize="17" Click="Mute" ToolTip="صدای همین کامپیوتر"/>
+    <Button x:Name="Speaker" FontFamily="Segoe MDL2 Assets" Content="&#xE767;" FontSize="17" Click="Mute" ToolTip="{DynamicResource SoundHint}"/>
     <Slider x:Name="Volume" Width="86" Margin="9,0,4,0" Minimum="0" Maximum="100" Value="75" IsMoveToPointEnabled="True"/>
-    <Button DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Content="&#xE740;" Click="Full" ToolTip="تمام‌صفحه (F)"/>
-    <Button DockPanel.Dock="Right" x:Name="Speed" MinWidth="68" Margin="0,0,9,0" Click="Rates" Content="1×" ToolTip="سرعت پخش"/>
+    <Button DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Content="&#xE740;" Click="Full" ToolTip="{DynamicResource FullHint}"/>
+    <Button DockPanel.Dock="Right" x:Name="Speed" MinWidth="68" Margin="0,0,9,0" Click="Rates" Content="1×" ToolTip="{DynamicResource SpeedHint}"/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
      <Button Content="−10 s" Click="Back"/>
      <Button x:Name="Play" Margin="12,0" Width="60" FontSize="18" FontFamily="Segoe MDL2 Assets" Content="&#xE768;" Background="{StaticResource Mint}" Foreground="#101214" Click="Toggle"/>
@@ -60,26 +66,37 @@
     </StackPanel>
    </DockPanel>
   </StackPanel>
-  <Border x:Name="Sidebar" Grid.Column="1" Grid.RowSpan="3" Background="#171A20" Width="312" Padding="18,16">
+  <Border x:Name="Sidebar" Grid.Column="1" Grid.RowSpan="3" Background="#171A20" Width="336" Padding="18,16">
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
-     <TextBlock Text="اتصال به جلسه" FontSize="19" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,0,11"/>
-     <DockPanel>
-      <Button DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Content="&#xE72C;" Click="Refresh" Margin="6,0,0,0" ToolTip="به‌روزرسانی فهرست شبکه‌ها"/>
-      <ComboBox x:Name="Networks" VerticalContentAlignment="Center" FontSize="13" ToolTip="نشانی وای‌فای یا هات‌اسپات"/>
+     <DockPanel Margin="0,0,0,9">
+      <Button DockPanel.Dock="Left" Click="Online" Content="{DynamicResource OnlineCode}" Foreground="#A7BFFF" Padding="12,7" ToolTip="{DynamicResource OnlineHint}"/>
+      <TextBlock Text="{DynamicResource NearbyTitle}" FontSize="17" VerticalAlignment="Center" FontWeight="Bold" HorizontalAlignment="Right"/>
      </DockPanel>
-     <TextBlock x:Name="JoinHint" Style="{StaticResource Label}" Margin="0,11,0,8" TextWrapping="Wrap" Text="بعد از انتخاب فیلم، کد را با دوربین گوشی اسکن کنید. هر دو دستگاه باید به یک شبکه وصل باشند."/>
-     <Image x:Name="Qr" Height="166" Width="166" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor" Visibility="Collapsed"/>
-     <Button x:Name="CopyLink" Content="کپی لینک جلسه" Click="Copy" Margin="0,9,0,10" IsEnabled="False"/>
-     <CheckBox x:Name="Shared" FlowDirection="RightToLeft" Foreground="White" IsChecked="True" Content="اجازهٔ کنترل پخش از گوشی‌ها" VerticalContentAlignment="Center" Margin="0,1,1,10"/>
+     <TextBlock x:Name="LocalName" Style="{StaticResource Label}" Margin="0,0,0,6" FontSize="12"/>
+     <Grid>
+     <ListBox x:Name="NearbyList" Background="#101318" Foreground="White" BorderThickness="0" Height="66" FontSize="14" Padding="5" FlowDirection="{DynamicResource ReadingOrder}" MouseDoubleClick="DeviceAction"/>
+     <TextBlock Name="EmptyList" Text="{DynamicResource NearbyEmpty}" Style="{StaticResource Label}" Margin="12,4" IsHitTestVisible="False" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
+     </Grid>
+     <Button Content="{DynamicResource DeviceActionText}" Margin="0,7,0,6" Background="#203931" Foreground="{StaticResource Mint}" Click="DeviceAction"/>
+     <Expander Foreground="#ACB9C9" Header="{DynamicResource NetworkSettings}" FlowDirection="{DynamicResource ReadingOrder}">
+       <DockPanel FlowDirection="LeftToRight" Margin="0,4">
+        <Button DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Content="&#xE72C;" Click="Refresh" Margin="6,0,0,0" ToolTip="{DynamicResource RefreshHint}"/>
+        <ComboBox x:Name="Networks" VerticalContentAlignment="Center" FontSize="13" ToolTip="{DynamicResource NetworkHint}"/>
+       </DockPanel>
+     </Expander>
+     <TextBlock x:Name="JoinHint" Style="{StaticResource Label}" Margin="0,11,0,8" TextWrapping="Wrap" Text="{DynamicResource JoinInstructions}"/>
+     <Image x:Name="Qr" Height="158" Width="158" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor" Visibility="Collapsed"/>
+     <Button x:Name="CopyLink" Content="{DynamicResource CopyText}" Click="Copy" Margin="0,9,0,10" IsEnabled="False"/>
+     <CheckBox x:Name="Shared" FlowDirection="{DynamicResource ReadingOrder}" Foreground="White" IsChecked="True" Content="{DynamicResource SharedControl}" VerticalContentAlignment="Center" Margin="0,1,1,10"/>
      <Separator Background="#323741"/>
-     <TextBlock x:Name="Count" FontWeight="SemiBold" Foreground="{StaticResource Mint}" FlowDirection="RightToLeft" Margin="0,7" Text="دستگاه‌ها"/>
+     <TextBlock x:Name="Count" FontWeight="SemiBold" Foreground="{StaticResource Mint}" FlowDirection="{DynamicResource ReadingOrder}" Margin="0,7" Text="{DynamicResource DevicesTitle}"/>
     </StackPanel>
-    <Button DockPanel.Dock="Bottom" Margin="0,9,0,0" Content="ذخیرهٔ گزارش همگام‌سازی" Click="SaveLog"/>
+    <Button DockPanel.Dock="Bottom" Margin="0,9,0,0" Content="{DynamicResource SaveReport}" Click="SaveLog"/>
     <Grid>
      <Grid.RowDefinitions><RowDefinition Height="2*"/><RowDefinition Height="Auto"/><RowDefinition Height="3*"/></Grid.RowDefinitions>
      <TextBox x:Name="Devices" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="#E1E5EB" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
-     <TextBlock Grid.Row="1" Text="رویدادها" Style="{StaticResource Label}" Margin="0,6"/>
+     <TextBlock Grid.Row="1" Text="{DynamicResource Events}" Style="{StaticResource Label}" Margin="0,6"/>
      <TextBox Grid.Row="2" x:Name="Logs" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="#AEB5C2" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
     </Grid>
    </DockPanel>

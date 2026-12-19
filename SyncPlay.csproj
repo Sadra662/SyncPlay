@@ -10,7 +10,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <StartupObject>SyncPlay.Program</StartupObject>
     <AssemblyName>SyncPlay</AssemblyName>
-    <Version>1.3.1</Version>
+    <Version>1.4.0</Version>
     <NuGetAudit>false</NuGetAudit>
     <DefaultItemExcludes>$(DefaultItemExcludes);out/**;.artifacts/**</DefaultItemExcludes>
   </PropertyGroup>

@@ -8,7 +8,7 @@ import java.util.UUID;
 final class LanRoom {
     private static final double[] RATES = {.5, .75, 1, 1.25, 1.5, 1.75, 2};
     final String id = UUID.randomUUID().toString().replace("-", "");
-    final String filename;
+    final String filename, contentType;
     final String fingerprint;
     final long duration;
     final long size;
@@ -18,6 +18,7 @@ final class LanRoom {
 
     LanRoom(String filename, long duration, long size, String fingerprint) {
         this.filename = filename;
+        contentType = filename.toLowerCase(java.util.Locale.ROOT).endsWith(".mp3") ? "audio/mpeg" : "video/mp4";
         this.duration = duration;
         this.size = size;
         this.fingerprint = fingerprint;
@@ -84,7 +85,7 @@ final class LanRoom {
                 "devices", devices, "shared", true, "hostName", "اندروید", "inviteUrl", inviteUrl);
         if (pending != null) put(state, "next", pending.json());
         if (full) put(state, "media", object("id", id, "name", filename, "duration", duration,
-                "size", size, "fingerprint", fingerprint, "contentType", "video/mp4"));
+                "size", size, "fingerprint", fingerprint, "contentType", contentType));
         return state.toString();
     }
 
