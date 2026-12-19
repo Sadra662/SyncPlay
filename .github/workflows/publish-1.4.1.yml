@@ -1,0 +1,80 @@
+name: Publish SyncPlay 1.4.1
+
+on:
+  push:
+    branches: [release/v1.4.1]
+    paths: [.github/workflows/publish-1.4.1.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: c5bc4c91a5f8fa85f7097b28398cca0d51176dbe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: Verify the signed APK and archive the exact source commit
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          $apk = 'SyncPlay-Android-1.4.0.apk'
+          python -c "from pathlib import Path; Path('SyncPlay-Android-1.4.0.apk').write_bytes(Path('android-apk.part1').read_bytes()+Path('android-apk.part2').read_bytes())"
+          if ($LASTEXITCODE) { throw 'APK assembly failed' }
+          if ((Get-FileHash $apk).Hash -ne '7A92AA4E298036D93C0414F97DEC85191B511C38919B94ED9417881302037CF4') { throw 'APK mismatch' }
+          Copy-Item -LiteralPath $apk -Destination dist
+          git -c core.autocrlf=false archive --format=zip --prefix=SyncPlay-1.4.1/ -o dist/SyncPlay-source-1.4.1.zip $env:SOURCE_SHA
+          if ($LASTEXITCODE) { throw 'Source archive failed' }
+          Expand-Archive -LiteralPath dist/SyncPlay-source-1.4.1.zip -DestinationPath build
+          $web = 'dist/SyncPlay-Online-1.4.1.html'
+          python build/SyncPlay-1.4.1/tools/build_online.py $web
+          if ($LASTEXITCODE -or (Get-FileHash $web).Hash -ne 'D14130F00CE5B55C1932CF05F7F2DE31808502AFFB6018E34D0692E9D7F9B26F') { throw 'Online room mismatch' }
+      - name: Publish both x64 executables from the source ZIP
+        shell: pwsh
+        run: |
+          $project = 'build/SyncPlay-1.4.1/SyncPlay.csproj'
+          $common = @('-c','Release','-r','win-x64','-p:SyncPlayTargetFramework=net8.0-windows','-p:PublishSingleFile=true','-p:IncludeNativeLibrariesForSelfExtract=true','-p:IncludeSourceRevisionInInformationalVersion=false','-p:DebugType=None')
+          dotnet publish $project @common --self-contained true -p:RuntimeFrameworkVersion=8.0.34 -p:EnableCompressionInSingleFile=true -o full
+          if ($LASTEXITCODE) { throw 'Full publish failed' }
+          dotnet publish $project @common --self-contained false -o compact
+          if ($LASTEXITCODE) { throw 'Compact publish failed' }
+          $full = Get-Item full/SyncPlay.exe
+          $compact = Get-Item compact/SyncPlay.exe
+          if ($full.Length -lt 60000000 -or $compact.Length -lt 100000 -or $compact.Length -gt 5000000) { throw 'Unexpected size' }
+          foreach ($item in @($full,$compact)) {
+            if ($item.VersionInfo.FileVersion -ne '1.4.1.0') { throw 'Unexpected Windows version' }
+          }
+          Copy-Item $full.FullName dist/SyncPlay-Windows-1.4.1-x64.exe
+          Copy-Item $compact.FullName dist/SyncPlay-Windows-1.4.1-x64-Runtime.exe
+          $sums = Get-ChildItem dist -File | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName).Hash.ToLowerInvariant())  $($_.Name)"
+          }
+          $sums | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+          $sums
+      - name: Publish only once all files are present
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = @(Get-ChildItem dist -File)
+          if ($assets.Count -ne 6) { throw 'Incomplete release' }
+          $paths = $assets.FullName
+          gh release create v1.4.1 @paths --draft --target $env:SOURCE_SHA --title 'SyncPlay 1.4.1 | Windows, Web & Android 1.4.0' --notes-file release-notes.md
+          if ($LASTEXITCODE) { throw 'Draft creation failed' }
+          $draft = gh release view v1.4.1 --json assets,isDraft | ConvertFrom-Json
+          if (!$draft.isDraft -or $draft.assets.Count -ne 6) { throw 'Draft incomplete' }
+          foreach ($file in $assets) {
+            $remote = $draft.assets | Where-Object name -eq $file.Name
+            if ($remote.size -ne $file.Length -or $remote.state -ne 'uploaded') { throw "Upload failed for $($file.Name)" }
+            if ($remote.digest -and $remote.digest -ne "sha256:$((Get-FileHash $file.FullName).Hash)") { throw 'Digest mismatch' }
+          }
+          gh release edit v1.4.1 --draft=false --latest
+          if ($LASTEXITCODE) { throw 'Release publication failed' }
